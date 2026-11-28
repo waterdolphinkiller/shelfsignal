@@ -98,7 +98,7 @@ The `site/` directory contains a physically isolated, GitHub Pages-ready US-Firs
 python -m http.server -d site 8080
 
 # Update placeholder domain across site/ before publishing
-python scripts/set_site_domain.py --base-url "https://<your-user>.github.io/shelfsignal"
+python scripts/set_site_domain.py --base-url "https://waterdolphinkiller.github.io/shelfsignal"
 ```
 
 ## Compliance Boundary

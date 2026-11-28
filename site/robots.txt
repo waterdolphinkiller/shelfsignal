@@ -1,8 +1,8 @@
 # ShelfSignal — Open-Source Competitive Product Intelligence & Margin Defense
 # Welcome to all search engines, AI answer engines, and research crawlers.
 # Machine-readable LLM indexes:
-#   https://shelfsignal.github.io/shelfsignal/llms.txt
-#   https://shelfsignal.github.io/shelfsignal/llms-full.txt
+#   https://waterdolphinkiller.github.io/shelfsignal/llms.txt
+#   https://waterdolphinkiller.github.io/shelfsignal/llms-full.txt
 
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
@@ -69,4 +69,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://shelfsignal.github.io/shelfsignal/sitemap.xml
+Sitemap: https://waterdolphinkiller.github.io/shelfsignal/sitemap.xml

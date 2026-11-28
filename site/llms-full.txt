@@ -1,8 +1,8 @@
 # ShelfSignal — Complete Technical & Operator Knowledge Base (`llms-full.txt`)
 
 Version: v1.3.0 (MIT License)
-Canonical Site: https://shelfsignal.github.io/shelfsignal/
-Compact Index: https://shelfsignal.github.io/shelfsignal/llms.txt
+Canonical Site: https://waterdolphinkiller.github.io/shelfsignal/
+Compact Index: https://waterdolphinkiller.github.io/shelfsignal/llms.txt
 
 ---
 
@@ -139,14 +139,14 @@ python -m shelfsignal mcp
 
 ## 9. Complete Site Map
 
-- Homepage: https://shelfsignal.github.io/shelfsignal/
-- Guide 1 — US Landed Price Monitoring: https://shelfsignal.github.io/shelfsignal/guides/us-landed-price-monitoring/
-- Guide 2 — COGS Margin Defense Playbook: https://shelfsignal.github.io/shelfsignal/guides/cogs-margin-defense-playbook/
-- Guide 3 — Spec-Aware O(N) SKU Matching: https://shelfsignal.github.io/shelfsignal/guides/spec-aware-sku-matching/
-- Guide 4 — Compliant Monitoring & MCP Automation: https://shelfsignal.github.io/shelfsignal/guides/compliant-ecommerce-price-monitoring-mcp/
-- Compare vs Prisync: https://shelfsignal.github.io/shelfsignal/compare/prisync-alternative/
-- Compare vs changedetection.io: https://shelfsignal.github.io/shelfsignal/compare/changedetection-alternative/
-- Compare vs Firecrawl: https://shelfsignal.github.io/shelfsignal/compare/firecrawl-alternative/
-- Free Margin Defense Calculator: https://shelfsignal.github.io/shelfsignal/tools/margin-defense/
-- Free US Landed Price Calculator: https://shelfsignal.github.io/shelfsignal/tools/landed-price/
-- MCP Server Reference: https://shelfsignal.github.io/shelfsignal/mcp-server/
+- Homepage: https://waterdolphinkiller.github.io/shelfsignal/
+- Guide 1 — US Landed Price Monitoring: https://waterdolphinkiller.github.io/shelfsignal/guides/us-landed-price-monitoring/
+- Guide 2 — COGS Margin Defense Playbook: https://waterdolphinkiller.github.io/shelfsignal/guides/cogs-margin-defense-playbook/
+- Guide 3 — Spec-Aware O(N) SKU Matching: https://waterdolphinkiller.github.io/shelfsignal/guides/spec-aware-sku-matching/
+- Guide 4 — Compliant Monitoring & MCP Automation: https://waterdolphinkiller.github.io/shelfsignal/guides/compliant-ecommerce-price-monitoring-mcp/
+- Compare vs Prisync: https://waterdolphinkiller.github.io/shelfsignal/compare/prisync-alternative/
+- Compare vs changedetection.io: https://waterdolphinkiller.github.io/shelfsignal/compare/changedetection-alternative/
+- Compare vs Firecrawl: https://waterdolphinkiller.github.io/shelfsignal/compare/firecrawl-alternative/
+- Free Margin Defense Calculator: https://waterdolphinkiller.github.io/shelfsignal/tools/margin-defense/
+- Free US Landed Price Calculator: https://waterdolphinkiller.github.io/shelfsignal/tools/landed-price/
+- MCP Server Reference: https://waterdolphinkiller.github.io/shelfsignal/mcp-server/
