@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spec-Aware O(N) SKU Matching: Block 16 fl oz vs 32 fl oz Mismatches — ShelfSignal</title>
+  <meta name="description" content="How ShelfSignal's inverted blocking index reduces 600-SKU cross-site matching by 98.33% (~50x faster) while strictly rejecting size, weight, fluid volume, and pack-count mismatches." />
+  <meta property="og:title" content="Spec-Aware O(N) SKU Matching: Block 16 fl oz vs 32 fl oz Mismatches — ShelfSignal" />
+  <meta property="og:description" content="How ShelfSignal's inverted blocking index reduces 600-SKU cross-site matching by 98.33% (~50x faster) while strictly rejecting size, weight, fluid volume, and pack-count mismatches." />
+  <meta property="og:type" content="article" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Stop 2 AM False Alerts with Spec-Aware O(N) Matching.",
+    "description": "How ShelfSignal's inverted blocking index reduces 600-SKU cross-site matching by 98.33% (~50x faster) while strictly rejecting size, weight, fluid volume, and pack-count mismatches.",
+    "datePublished": "2026-11-28",
+    "dateModified": "2026-11-28",
+    "author": {"@type": "Organization", "name": "ShelfSignal"},
+    "publisher": {"@type": "Organization", "name": "ShelfSignal"},
+    "mainEntityOfPage": "https://shelfsignal.github.io/shelfsignal/guides/spec-aware-sku-matching/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How fast is ShelfSignal's O(N) SKU blocking matcher on 600 products?",
+        "acceptedAnswer": {"@type": "Answer", "text": "In verified benchmarks across 600 SKUs, ShelfSignal's inverted blocking index evaluates 3,003 candidate pairs instead of 179,700 brute-force pairs—a 98.33% reduction completing in 551ms on Linux and 1,040ms on Windows (~50x faster)."}
+      }
+    ]
+  }
+  </script>
+  <link rel="canonical" href="https://shelfsignal.github.io/shelfsignal/guides/spec-aware-sku-matching/" />
+  <meta property="og:url" content="https://shelfsignal.github.io/shelfsignal/guides/spec-aware-sku-matching/" />
+  <meta property="og:image" content="https://shelfsignal.github.io/shelfsignal/assets/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://shelfsignal.github.io/shelfsignal/assets/og-card.png" />
+  <!-- v1.2.1-schema-start -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://shelfsignal.github.io/shelfsignal/guides/spec-aware-sku-matching/",
+      "url": "https://shelfsignal.github.io/shelfsignal/guides/spec-aware-sku-matching/",
+      "name": "Spec-Aware O(N) SKU Matching Architecture",
+      "isPartOf": {
+        "@id": "https://shelfsignal.github.io/shelfsignal/#website"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "ShelfSignal",
+          "item": "https://shelfsignal.github.io/shelfsignal/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://shelfsignal.github.io/shelfsignal/guides/us-landed-price-monitoring/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Spec-Aware O(N) SKU Matching Architecture",
+          "item": "https://shelfsignal.github.io/shelfsignal/guides/spec-aware-sku-matching/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <!-- v1.2.1-schema-end -->
+</head>
+<body>
+  <nav class="top">
+    <div class="nav-inner">
+      <a class="logo" href="../../index.html">ShelfSignal <span>v1.3.0 MIT</span></a>
+      <div class="nav-links">
+        <a href="../../guides/us-landed-price-monitoring/index.html" data-en="Guides" data-zh="深度指南">Guides</a>
+        <a href="../../compare/prisync-alternative/index.html" data-en="vs Prisync" data-zh="对比 Prisync">vs Prisync</a>
+        <a href="../../compare/changedetection-alternative/index.html" data-en="vs changedetection" data-zh="对比 changedetection">vs changedetection</a>
+        <a href="../../compare/firecrawl-alternative/index.html" data-en="vs Firecrawl" data-zh="对比 Firecrawl">vs Firecrawl</a>
+        <a href="../../tools/margin-defense/index.html" data-en="Margin Calculator" data-zh="毛利防御计算器">Margin Calculator</a>
+        <a href="../../tools/landed-price/index.html" data-en="Landed Price" data-zh="实付价工具">Landed Price</a>
+        <a href="../../mcp-server/index.html" data-en="MCP Server" data-zh="MCP 接入">MCP Server</a>
+        <button class="lang-btn" id="siteLangBtn" onclick="toggleSiteLang()">华语</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow" data-en="Field Guide 03 · Matching Architecture" data-zh="实战指南 03 · 跨站 SKU 规格匹配架构">Field Guide 03 · Matching Architecture</div>
+      <h1 data-en="Stop 2 AM False Alerts with Spec-Aware O(N) Matching." data-zh="用 O(N) 规格感知匹配，彻底消灭凌晨 2 点的误报警报。">Stop 2 AM False Alerts with Spec-Aware O(N) Matching.</h1>
+      <p class="lead" data-en="String similarity alone thinks a 16 fl oz bottle and a 32 fl oz value refill are the same product. ShelfSignal separates weight, fluid volume, and pack counts before scoring a single pair." data-zh="纯文本相似度会把 16 fl oz 标准瓶和 32 fl oz 补充装当成同一款商品。ShelfSignal 在打分前先分离重量、液量与包装件数，直接拦下误配。">String similarity alone thinks a 16 fl oz bottle and a 32 fl oz value refill are the same product. ShelfSignal separates weight, fluid volume, and pack counts before scoring a single pair.</p>
+      <div class="story-box" data-en="Every agency analyst has woken up to the same bogus alert: 'Competitor is 48% cheaper on your hero face wash!' You click the link bleary-eyed—only to realize your scraper compared your 2-pack 32 fl oz bundle against their single 16 fl oz bottle. Meanwhile, brute-force O(N^2) matching across 600 catalog SKUs wastes 179,700 comparisons per run. ShelfSignal fixes both problems at once." data-zh="做过电商代运营的人几乎都遇到过这种半夜假警报：“竞品主力洁面便宜了 48%！”揉着眼睛点开链接才发现，工具把你的 32 fl oz 两瓶装和对手的 16 fl oz 单瓶混在了一起；而 600 个 SKU 暴力两两比对要跑 179,700 次。ShelfSignal 一次性解决这两个痛点。">Every agency analyst has woken up to the same bogus alert: 'Competitor is 48% cheaper on your hero face wash!' You click the link bleary-eyed—only to realize your scraper compared your 2-pack 32 fl oz bundle against their single 16 fl oz bottle. Meanwhile, brute-force O(N^2) matching across 600 catalog SKUs wastes 179,700 comparisons per run. ShelfSignal fixes both problems at once.</div>
+    </section>
+    <!-- v1.2.1-tldr-start -->
+    <aside class="tldr-box" aria-label="TL;DR Direct Answer">
+      <div class="tldr-label" data-en="TL;DR · Direct Answer" data-zh="核心结论 · 一句话总结">TL;DR · Direct Answer</div>
+      <div data-en="Generic text similarity triggers false alerts by matching a 16 fl oz bottle against a 32 fl oz value pack. ShelfSignal uses an O(N) inverted blocking index that cuts 600-SKU comparisons by 98.33% (~50x faster) while strictly separating mass (oz/lb), fluid volume (fl oz/ml), and pack counts before scoring." data-zh="普通文本相似度常把 16 fl oz 单瓶和 32 fl oz 家庭装混配导致半夜误报。ShelfSignal 采用 O(N) 倒排分桶索引，将 600 SKU 比对量削减 98.33%（提速约 50 倍），并在打分前严格隔离重量、液量与包装件数冲突。">Generic text similarity triggers false alerts by matching a 16 fl oz bottle against a 32 fl oz value pack. ShelfSignal uses an O(N) inverted blocking index that cuts 600-SKU comparisons by 98.33% (~50x faster) while strictly separating mass (oz/lb), fluid volume (fl oz/ml), and pack counts before scoring.</div>
+    </aside>
+    <!-- v1.2.1-tldr-end -->
+
+    <h2 data-en="3-Stage Matching &amp; Conflict Guard" data-zh="三阶段匹配与硬冲突拦截">3-Stage Matching &amp; Conflict Guard</h2>
+    <div class="grid-3">
+      <div class="card">
+        <div class="stat-num">Stage 1</div>
+        <div class="stat-lbl" data-en="Exact Identifier" data-zh="精确编码直配">Exact Identifier</div>
+        <p style="font-size:13px;color:var(--muted)" data-en="Instant high-confidence match on normalized GTIN / UPC / EAN or manufacturer SKU." data-zh="优先按标准化 GTIN / UPC / EAN 或厂商 SKU 精确命中。">Instant high-confidence match on normalized GTIN / UPC / EAN or manufacturer SKU.</p>
+      </div>
+      <div class="card">
+        <div class="stat-num">98.33%</div>
+        <div class="stat-lbl" data-en="Pair Reduction (O(N))" data-zh="候选对计算减量">Pair Reduction (O(N))</div>
+        <p style="font-size:13px;color:var(--muted)" data-en="Inverted token blocking shrinks 179,700 brute-force pairs down to 3,003 candidates." data-zh="倒排分桶索引将 179,700 次暴力比对压缩到仅 3,003 次。">Inverted token blocking shrinks 179,700 brute-force pairs down to 3,003 candidates.</p>
+      </div>
+      <div class="card">
+        <div class="stat-num">Hard Stop</div>
+        <div class="stat-lbl" data-en="Unit &amp; Pack Guard" data-zh="容量/套装硬拦截">Unit &amp; Pack Guard</div>
+        <p style="font-size:13px;color:var(--muted)" data-en="Separately normalizes mass (oz/lb → g), fluid (fl oz/ml → ml), and pack counts (1-pack vs 2-pack)." data-zh="独立归一化重量（oz/lb→g）、液量（fl oz/ml→ml）与件数，冲突直接拦截。">Separately normalizes mass (oz/lb &rarr; g), fluid (fl oz/ml &rarr; ml), and pack counts (1-pack vs 2-pack).</p>
+      </div>
+    </div>
+
+    <h2 data-en="Verified Benchmark Results (600 SKUs)" data-zh="实测性能基准（600 SKU）">Verified Benchmark Results (600 SKUs)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Environment</th>
+          <th>Brute-Force Pairs</th>
+          <th>Blocking Index Pairs</th>
+          <th>Elapsed Time</th>
+          <th>Speedup</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Linux VM (Python 3)</td>
+          <td>179,700</td>
+          <td>3,003 (-98.33%)</td>
+          <td>551.83 ms</td>
+          <td><strong>~53x faster</strong></td>
+        </tr>
+        <tr>
+          <td>Windows 11 (Python 3.13)</td>
+          <td>179,700</td>
+          <td>3,003 (-98.33%)</td>
+          <td>1,040.71 ms</td>
+          <td><strong>~50x faster</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="cta-row">
+      <a class="btn" href="../../compare/changedetection-alternative/index.html" data-en="Compare vs changedetection.io" data-zh="查看对比 changedetection.io">Compare vs changedetection.io</a>
+      <a class="btn secondary" href="../compliant-ecommerce-price-monitoring-mcp/index.html" data-en="Next Guide: Compliance &amp; MCP →" data-zh="下一篇：合规采集与 MCP 自动化 →">Next Guide: Compliance &amp; MCP →</a>
+    </div>
+  </main>
+
+  <footer>
+    ShelfSignal v1.3.0 · MIT License ·
+    <a href="../../llms.txt">llms.txt</a>
+    <a href="../../llms-full.txt">llms-full.txt</a>
+    <a href="../../sitemap.xml">sitemap.xml</a>
+    <a href="../../robots.txt">robots.txt</a>
+    <a href="../../mcp-server/index.html">MCP Server</a>
+  </footer>
+  <script src="../../assets/i18n.js"></script>
+</body>
+</html>

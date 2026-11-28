@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free US Effective Landed Price Calculator — ShelfSignal</title>
+  <meta name="description" content="Calculate true US e-commerce checkout landed price including free shipping thresholds, flat shipping fees, $ off vouchers, BOGO 50% off, and Subscribe & Save." />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ShelfSignal US Effective Landed Price Calculator",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+  }
+  </script>
+  <link rel="canonical" href="https://shelfsignal.github.io/shelfsignal/tools/landed-price/" />
+  <meta property="og:url" content="https://shelfsignal.github.io/shelfsignal/tools/landed-price/" />
+  <meta property="og:image" content="https://shelfsignal.github.io/shelfsignal/assets/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://shelfsignal.github.io/shelfsignal/assets/og-card.png" />
+  <!-- v1.2.1-schema-start -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://shelfsignal.github.io/shelfsignal/tools/landed-price/",
+      "url": "https://shelfsignal.github.io/shelfsignal/tools/landed-price/",
+      "name": "Free US Effective Landed Price Calculator",
+      "isPartOf": {
+        "@id": "https://shelfsignal.github.io/shelfsignal/#website"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "ShelfSignal",
+          "item": "https://shelfsignal.github.io/shelfsignal/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Free US Effective Landed Price Calculator",
+          "item": "https://shelfsignal.github.io/shelfsignal/tools/landed-price/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <!-- v1.2.1-schema-end -->
+</head>
+<body>
+  <nav class="top">
+    <div class="nav-inner">
+      <a class="logo" href="../../index.html">ShelfSignal <span>Free Tool</span></a>
+      <div class="nav-links">
+        <a href="../../guides/us-landed-price-monitoring/index.html" data-en="Guides" data-zh="深度指南">Guides</a>
+        <a href="../../index.html" data-en="Home" data-zh="首页">Home</a>
+        <a href="../margin-defense/index.html" data-en="Margin Calculator" data-zh="毛利计算器">Margin Calculator</a>
+        <a href="../../mcp-server/index.html">MCP Server</a>
+        <button class="lang-btn" id="siteLangBtn" onclick="toggleSiteLang()">华语</button>
+      </div>
+    </div>
+  </nav>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow" data-en="Free Interactive Tool · No Login" data-zh="免费在线工具 · 免注册">Free Interactive Tool · No Login</div>
+      <h1 data-en="US E-Commerce Effective Landed Price Calculator" data-zh="美国电商真实结账实付价计算器">US E-Commerce Effective Landed Price Calculator</h1>
+      <p class="lead" data-en="Sticker prices lie. Factor in shipping thresholds, $ off vouchers, BOGO 50% off, and Subscribe & Save to see what shoppers actually pay at checkout." data-zh="别被表面标价骗了。把免邮门槛、满减券、BOGO 第二件半价和订阅折扣全算进去，一眼看清美国消费者结账时的真实单价。">Sticker prices lie. Factor in shipping thresholds, $ off vouchers, BOGO 50% off, and Subscribe &amp; Save to see what shoppers actually pay at checkout.</p>
+    </section>
+
+    <div class="grid-2">
+      <div class="card">
+        <label>Sticker / List Price ($)<input id="lp" type="number" step="0.01" value="32.99" oninput="calcLP()" /></label>
+        <label>Flat Voucher / Coupon Off ($)<input id="voff" type="number" step="0.01" value="5.00" oninput="calcLP()" /></label>
+        <label>Free Shipping Threshold ($)<input id="thresh" type="number" step="1" value="50" oninput="calcLP()" /></label>
+        <label>Estimated Shipping Below Threshold ($)<input id="sfee" type="number" step="0.01" value="6.99" oninput="calcLP()" /></label>
+        <label>Subscribe &amp; Save Discount (%)<input id="sub" type="number" step="1" value="15" oninput="calcLP()" /></label>
+        <label>Promo Type
+          <select id="bogo" onchange="calcLP()">
+            <option value="none">Single Unit</option>
+            <option value="bogo50">BOGO 50% Off (2nd unit half price)</option>
+            <option value="b2f1">Buy 2 Get 1 Free</option>
+          </select>
+        </label>
+      </div>
+      <div class="result-box" id="lpOut"></div>
+    </div>
+  </main>
+  <footer>ShelfSignal · Open-Source MIT · <a href="../../llms.txt">llms.txt</a>
+    <a href="../../llms-full.txt">llms-full.txt</a></footer>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    function calcLP() {
+      const lp = +document.getElementById('lp').value || 0;
+      const voff = +document.getElementById('voff').value || 0;
+      const thresh = +document.getElementById('thresh').value || 0;
+      const sfee = +document.getElementById('sfee').value || 0;
+      const sub = +document.getElementById('sub').value || 0;
+      const bogo = document.getElementById('bogo').value;
+      const effUnit = Math.max(0.01, lp - voff);
+      const shipApplied = (thresh > 0 && effUnit < thresh) ? sfee : 0;
+      const landed = effUnit + shipApplied;
+      const subPrice = lp * (1 - sub/100);
+      let bogoUnit = null;
+      if (bogo === 'bogo50') bogoUnit = lp * 0.75;
+      if (bogo === 'b2f1') bogoUnit = (lp * 2) / 3;
+
+      document.getElementById('lpOut').innerHTML = `
+        <div class="stat-num">$${landed.toFixed(2)}</div>
+        <div class="stat-lbl" style="margin-bottom:14px">Effective Checkout Landed Price (Qty = 1)</div>
+        <div style="font-size:13px;line-height:1.9">
+          <div><strong>Net Unit After Voucher:</strong> $${effUnit.toFixed(2)}</div>
+          <div><strong>Applied Shipping Fee:</strong> $${shipApplied.toFixed(2)} (${shipApplied === 0 ? 'Free shipping met' : 'Below $' + thresh + ' threshold'})</div>
+          <div><strong>Subscribe &amp; Save (${sub}%) Unit:</strong> $${subPrice.toFixed(2)}</div>
+          ${bogoUnit ? `<div><strong>Bundle Effective Unit Price:</strong> $${bogoUnit.toFixed(2)}</div>` : ''}
+        </div>
+      `;
+    }
+    calcLP();
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+name: us_woocommerce_example
+version: "1.0.0"
+priority: 15
+domains:
+  - woostore.example
+currency_hint: USD
+brand_hint: WooDTC
+capabilities:
+  - product_detail
+selectors:
+  title: "h1.product_title"
+  price: "p.price ins .woocommerce-Price-amount, p.price .woocommerce-Price-amount"
+  original_price: "p.price del .woocommerce-Price-amount"
+  availability: "p.stock"
+  sku: ".sku"
+  promotion_text: ".onsale, .promo-banner"
+availability_map:
+  "out of stock": "out_of_stock"
+  "in stock": "in_stock"

@@ -1,0 +1,17 @@
+name: my_pharmacy_example
+version: "1.0.0"
+priority: 12
+domains:
+  - farmasi.example
+currency_hint: MYR
+capabilities:
+  - product_detail
+selectors:
+  title: "h1.product-name"
+  price: ".member-price"
+  original_price: ".normal-price"
+  availability: ".stock-label"
+  promotion_text: ".bundle-tag"
+availability_map:
+  "tiada stok": "out_of_stock"
+  "stok tersedia": "in_stock"

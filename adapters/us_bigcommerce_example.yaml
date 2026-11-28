@@ -1,0 +1,20 @@
+name: us_bigcommerce_example
+version: "1.0.0"
+priority: 15
+domains:
+  - bigstore.example
+currency_hint: USD
+brand_hint: BigDTC
+capabilities:
+  - product_detail
+selectors:
+  title: "h1.productView-title"
+  price: "[data-product-price-without-tax], .price--withoutTax"
+  original_price: ".price--rrp, .price--non-sale"
+  availability: ".productView-info-value"
+  sku: "[data-product-sku]"
+  promotion_text: ".sale-flag-sash"
+availability_map:
+  "out of stock": "out_of_stock"
+  "sold out": "out_of_stock"
+  "in stock": "in_stock"

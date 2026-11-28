@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+shelfsignal.db
+*.db-journal
+.shelfsignal_snapshots/
+.env
+.DS_Store
+*.db-wal
+*.db-shm

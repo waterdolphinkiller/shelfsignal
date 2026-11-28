@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free E-Commerce Margin Defense Calculator — ShelfSignal</title>
+  <meta name="description" content="Free, no-login US e-commerce margin defense calculator. Enter COGS, Stripe/marketplace fee, 3PL shipping, and margin floor to see whether to match a competitor price or launch a safe voucher." />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ShelfSignal Margin Defense Calculator",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+  }
+  </script>
+  <link rel="canonical" href="https://shelfsignal.github.io/shelfsignal/tools/margin-defense/" />
+  <meta property="og:url" content="https://shelfsignal.github.io/shelfsignal/tools/margin-defense/" />
+  <meta property="og:image" content="https://shelfsignal.github.io/shelfsignal/assets/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://shelfsignal.github.io/shelfsignal/assets/og-card.png" />
+  <!-- v1.2.1-schema-start -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://shelfsignal.github.io/shelfsignal/tools/margin-defense/",
+      "url": "https://shelfsignal.github.io/shelfsignal/tools/margin-defense/",
+      "name": "Free COGS Margin Defense Calculator",
+      "isPartOf": {
+        "@id": "https://shelfsignal.github.io/shelfsignal/#website"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "ShelfSignal",
+          "item": "https://shelfsignal.github.io/shelfsignal/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Free COGS Margin Defense Calculator",
+          "item": "https://shelfsignal.github.io/shelfsignal/tools/margin-defense/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <!-- v1.2.1-schema-end -->
+</head>
+<body>
+  <nav class="top">
+    <div class="nav-inner">
+      <a class="logo" href="../../index.html">ShelfSignal <span>Free Tool</span></a>
+      <div class="nav-links">
+        <a href="../../guides/us-landed-price-monitoring/index.html" data-en="Guides" data-zh="深度指南">Guides</a>
+        <a href="../../index.html" data-en="Home" data-zh="首页">Home</a>
+        <a href="../landed-price/index.html" data-en="Landed Price Tool" data-zh="实付价计算器">Landed Price Tool</a>
+        <a href="../../mcp-server/index.html">MCP Server</a>
+        <button class="lang-btn" id="siteLangBtn" onclick="toggleSiteLang()">华语</button>
+      </div>
+    </div>
+  </nav>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow" data-en="Free Interactive Tool · No Login" data-zh="免费在线工具 · 免注册">Free Interactive Tool · No Login</div>
+      <h1 data-en="E-Commerce Margin Defense Calculator" data-zh="电商毛利防御决策计算器">E-Commerce Margin Defense Calculator</h1>
+      <p class="lead" data-en="Before you match a rival's discount, check the exact math: net profit, hard margin floor price, and maximum safe voucher." data-zh="跟降竞品价格前先算清三笔账：当前净毛利、最低保底价、以及不击穿红线的最大安全优惠券金额。">Before you match a rival's discount, check the exact math: net profit, hard margin floor price, and maximum safe voucher.</p>
+    </section>
+
+    <div class="grid-2">
+      <div class="card">
+        <label>Your Current Price ($)<input id="own" type="number" step="0.01" value="38.00" oninput="calc()" /></label>
+        <label>Product COGS ($)<input id="cogs" type="number" step="0.01" value="16.50" oninput="calc()" /></label>
+        <label>Payment / Marketplace Fee (%)<input id="fee" type="number" step="0.1" value="2.9" oninput="calc()" /></label>
+        <label>3PL / Fulfillment Cost ($)<input id="ship" type="number" step="0.01" value="5.50" oninput="calc()" /></label>
+        <label>Minimum Net Margin Floor (%)<input id="floor" type="number" step="1" value="25" oninput="calc()" /></label>
+        <label>Competitor Effective Price ($)<input id="comp" type="number" step="0.01" value="29.99" oninput="calc()" /></label>
+        <label>Competitor Stock Status
+          <select id="avail" onchange="calc()">
+            <option value="in_stock">In Stock</option>
+            <option value="out_of_stock">Out of Stock</option>
+          </select>
+        </label>
+      </div>
+      <div class="result-box" id="out"></div>
+    </div>
+  </main>
+  <footer>ShelfSignal · Powered by the exact same deterministic math inside <code class="inline-code">shelfsignal/strategy/margin.py</code></footer>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    function calc() {
+      const own = +document.getElementById('own').value || 0;
+      const cogs = +document.getElementById('cogs').value || 0;
+      const fee = +document.getElementById('fee').value || 0;
+      const ship = +document.getElementById('ship').value || 0;
+      const floorPct = +document.getElementById('floor').value || 0;
+      const comp = +document.getElementById('comp').value || 0;
+      const avail = document.getElementById('avail').value;
+
+      if (own <= 0) return;
+      const currProfit = own * (1 - fee/100) - cogs - ship;
+      const currMargin = (currProfit / own) * 100;
+      const denom = 1 - fee/100 - floorPct/100;
+      const floorPrice = denom > 0.01 ? (cogs + ship) / denom : 0;
+      const maxVoucher = Math.max(0, own - floorPrice);
+      const matchProfit = comp > 0 ? comp * (1 - fee/100) - cogs - ship : 0;
+      const matchMargin = comp > 0 ? (matchProfit / comp) * 100 : 0;
+
+      let action = 'HOLD_PRICE', cls = 'ok', msg = '';
+      if (currMargin < floorPct) {
+        action = 'REVIEW_COST_STRUCTURE'; cls = 'danger';
+        msg = `Your current price ($${own.toFixed(2)}) yields ${currMargin.toFixed(1)}% margin, already below your ${floorPct}% floor ($${floorPrice.toFixed(2)}).`;
+      } else if (avail === 'out_of_stock') {
+        action = 'CAPTURE_OOS_DEMAND'; cls = 'ok';
+        msg = `Competitor is OUT OF STOCK. Do NOT discount—hold $${own.toFixed(2)} (${currMargin.toFixed(1)}% margin) and shift ad spend to capture displaced demand.`;
+      } else if (comp >= own) {
+        action = 'HOLD_PRICE'; cls = 'ok';
+        msg = `You are already competitive vs $${comp.toFixed(2)}. Hold price to protect $${currProfit.toFixed(2)}/unit profit.`;
+      } else if (matchMargin >= floorPct) {
+        action = 'MATCH_PRICE'; cls = 'warn';
+        msg = `Safe to match $${comp.toFixed(2)}: net margin remains ${matchMargin.toFixed(1)}% ($${matchProfit.toFixed(2)}/unit), above your ${floorPct}% floor.`;
+      } else {
+        action = 'LAUNCH_VOUCHER_OR_BUNDLE'; cls = 'danger';
+        msg = `Matching $${comp.toFixed(2)} would crash margin to ${matchMargin.toFixed(1)}% (below ${floorPct}% floor). Keep list price at $${own.toFixed(2)} and counter with up to a $${maxVoucher.toFixed(2)} targeted voucher.`;
+      }
+
+      document.getElementById('out').innerHTML = `
+        <div style="margin-bottom:10px"><span class="badge ${cls}">${action}</span></div>
+        <p style="margin:0 0 14px;font-weight:500">${msg}</p>
+        <div style="font-size:13px;line-height:1.9">
+          <div><strong>Current Net Profit:</strong> $${currProfit.toFixed(2)} (${currMargin.toFixed(1)}%)</div>
+          <div><strong>Hard Margin Floor Price:</strong> $${floorPrice.toFixed(2)}</div>
+          <div><strong>If You Match Rival:</strong> $${matchProfit.toFixed(2)} (${matchMargin.toFixed(1)}%)</div>
+          <div><strong>Max Safe Voucher Ceiling:</strong> $${maxVoucher.toFixed(2)}</div>
+        </div>
+      `;
+    }
+    calc();
+  </script>
+</body>
+</html>

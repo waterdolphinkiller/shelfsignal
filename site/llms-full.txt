@@ -1,0 +1,152 @@
+# ShelfSignal — Complete Technical & Operator Knowledge Base (`llms-full.txt`)
+
+Version: v1.3.0 (MIT License)
+Canonical Site: https://shelfsignal.github.io/shelfsignal/
+Compact Index: https://shelfsignal.github.io/shelfsignal/llms.txt
+
+---
+
+## 1. What ShelfSignal Solves (The 9:04 AM Margin Trap)
+
+Most e-commerce pricing tools were built to scream louder, not think clearer. When a rival drops their sticker price by $5 on a Monday morning, generic monitors blast an urgent Slack alert—pushing operators to blindly match the cut.
+
+In real US DTC e-commerce, blind price matching fails for three deterministic reasons:
+1. **Sticker price is not checkout price**: A rival listing $27.99 with "$6.99 flat shipping under $50" actually costs $34.98 at checkout, whereas your $32.99 free-shipping offer is already cheaper.
+2. **Out-of-stock rivals do not deserve a price cut**: Matching a competitor whose hero variant is `out_of_stock` surrenders margin to a ghost listing.
+3. **Unchecked discounts breach unit-economics floors**: Once COGS, payment/marketplace fees (e.g., 3% Shopify Payments / Stripe or 15% marketplace referral), and fulfillment ($4.50–$7.50 pick-pack-ship) are deducted, a permanent $5 MSRP drop can push net margin below your 20% floor. Issuing a bounded, reversible coupon (`max_safe_voucher`) protects both conversion and MSRP anchor.
+
+ShelfSignal is an open-source, self-hostable Python platform that converts public product URLs into standardized SKU records, verified change events, real US effective landed prices, and deterministic COGS margin-defense actions—accessible via Web Console, CLI, FastAPI, and a native 9-tool MCP Server.
+
+---
+
+## 2. Verified Engineering Benchmarks
+
+All numbers below were measured on real runs (Linux VM + Windows 11 / Python 3.13):
+- **Static HTML Parsing Throughput**: `232.5 pages/sec` (Windows 11, BS4+lxml) to `486.7 pages/sec` (Linux VM, BS4+lxml), with optional `selectolax` extra providing 10–30x higher DOM speed.
+- **AsyncIO Concurrent Fetching**: 40-URL batch completes in `0.157s` vs `1.292s` sync (**8.23x speedup** on Linux VM) and `0.2912s` vs `1.4707s` sync (**5.05x speedup** on Windows 11).
+- **100-URL / 10-Domain Scale Engine**: Completes in `0.363s` (**275 req/s**), `p95 = 108.89ms`, executing exactly `10` single-flight RFC 9309 `robots.txt` fetches (zero duplicate robots requests under concurrency).
+- **O(N) Spec-Aware SKU Matching**: Across 600 SKUs, ShelfSignal's inverted blocking index evaluates `3,003` candidate pairs instead of `179,700` brute-force pairs (**98.33% reduction**, `551.83ms` Linux / `1040.71ms` Windows vs `29–52s` estimated brute-force, **~50x faster**).
+- **Live US DTC Storefront Extraction (Playwright Chromium Fallback)**: Verified against Cloudflare-fronted Shopify Plus (`fellowproducts.com/products/stagg-ekg-electric-pour-over-kettle`), extracting `$159.96 USD` (original `$199.95`, `20.0%` off, `SKU 1222PRO-SD-US`, `in_stock`, `confidence 0.956`) using `domcontentloaded` + image/media/font blocking + 1.5s settle.
+
+---
+
+## 3. Deterministic Formulas
+
+### 3.1 US Effective Landed Price (`shelfsignal/parser/landed_price.py`)
+Given list price `P`, promo text, and shipping text:
+- **Flat Voucher Off**: e.g., `"$10 off $75+"` or `"Save $5"` -> applies flat deduction when threshold is met.
+- **Percent Voucher Off**: e.g., `"15% off with code"` -> `P * (1 - pct/100)`.
+- **Shipping Threshold**: e.g., `"Free shipping over $50"` with fallback flat shipping (default `$6.99` when below threshold) -> `shipping_fee = 0 if effective_unit_price >= threshold else flat_fee`.
+- **Effective Landed Price**: `effective_landed_price = effective_unit_price + estimated_shipping_fee`.
+- **Bundle & Subscription Equivalents**: Computes `bundle_effective_unit_price` for `"BOGO 50% off"` (`P * 0.75` per unit for 2 units) and `subscribe_save_unit_price` for `"Subscribe & Save 15%"` (`P * 0.85`).
+
+### 3.2 COGS Margin Defense (`shelfsignal/strategy/margin.py`)
+Given `own_price`, `cogs`, `platform_fee_pct` (default `3.0%`), `fulfillment_cost`, `min_margin_pct` (default `20.0%`), `competitor_price`, and `competitor_availability`:
+- `fee_rate = platform_fee_pct / 100`
+- `min_margin_rate = min_margin_pct / 100`
+- `net_profit = own_price * (1 - fee_rate) - cogs - fulfillment_cost`
+- `net_margin_pct = (net_profit / own_price) * 100`
+- `floor_price = (cogs + fulfillment_cost) / (1 - fee_rate - min_margin_rate)`
+- `max_safe_voucher = max(0, own_price - floor_price)`
+
+**4 Deterministic Action Verdicts**:
+1. `HOLD_PRICE_COMPETITOR_OOS`: Competitor is out of stock -> hold price (or test a +3–5% margin capture).
+2. `HOLD_AND_MONITOR`: Your effective price is already at or below the competitor's landed price -> do not discount.
+3. `MATCH_WITH_VOUCHER`: Competitor is cheaper, and `competitor_price >= floor_price` -> match gap using a targeted voucher (`<= max_safe_voucher`) while keeping MSRP intact.
+4. `PROTECT_MARGIN_DO_NOT_MATCH`: Competitor is below your `floor_price` -> do not match; cap any promotional response at `max_safe_voucher` and compete via bundles or shipping value.
+
+---
+
+## 4. Spec-Aware O(N) SKU Matching Pipeline
+
+ShelfSignal prevents cross-size and cross-pack false alerts through a 3-stage pipeline:
+1. **Hard Identity Match**: Exact `GTIN` / `UPC` / `EAN` or normalized `SKU` match.
+2. **O(N) Blocking Index**: Groups SKUs by normalized brand + core model tokens so 600 SKUs evaluate ~3,003 pairs instead of 179,700.
+3. **Strict Unit & Pack Conflict Guard**: Separately normalizes mass (`oz`, `lb`, `lbs` -> `g`), fluid volume (`fl oz`, `ml`, `l` -> `ml`), and pack count (`2-pack`, `pack of 4`, `6 ct`). Any mismatch (e.g., `16 fl oz` vs `32 fl oz`, `12 oz` vs `16 oz`, `1-pack` vs `2-pack`) is rejected immediately.
+
+---
+
+## 5. Native 9-Tool MCP Server (`shelfsignal-mcp`)
+
+ShelfSignal exposes a zero-config JSON-RPC 2.0 stdio MCP server for Claude Code, Cursor, and custom AI agents:
+
+```json
+{
+  "mcpServers": {
+    "shelfsignal": {
+      "command": "python",
+      "args": ["-m", "shelfsignal", "mcp"]
+    }
+  }
+}
+```
+
+| # | Tool Name | Purpose |
+|---|-----------|---------|
+| 1 | `shelfsignal_fetch_product` | Extract standardized product JSON from a public URL or HTML string |
+| 2 | `shelfsignal_diff_products` | Compare two snapshots and return verified price/stock/promo/variant ChangeEvents |
+| 3 | `shelfsignal_match_products` | Spec-aware cross-site SKU matching with unit/pack conflict guard |
+| 4 | `shelfsignal_query_changes` | Natural language query (English or Chinese) against workspace SQLite DB |
+| 5 | `shelfsignal_workspace_summary` | Evidence-grounded competitive change summary + data quality metrics |
+| 6 | `shelfsignal_list_adapters` | List built-in and declarative YAML site adapters |
+| 7 | `shelfsignal_landed_price` | Compute US & international effective landed price (shipping/vouchers/BOGO/S&S) |
+| 8 | `shelfsignal_discover_catalog` | Scan category/collection pages for newly launched or delisted SKUs |
+| 9 | `shelfsignal_margin_defense` | Compute deterministic net profit, floor price, max safe voucher, and action verdict |
+
+---
+
+## 6. CLI Quick Reference
+
+```bash
+# 10-second demo with US DTC seed data + Web Console on http://127.0.0.1:8000
+python -m shelfsignal demo --serve
+
+# Fetch a public product page (HTTP-first, or --browser for JS/Cloudflare Shopify Plus)
+python -m shelfsignal fetch "https://fellowproducts.com/products/stagg-ekg-electric-pour-over-kettle" --browser
+
+# Calculate US effective landed price
+python -m shelfsignal landed-price 32.99 --currency USD --promo "$5 off" --shipping "Free shipping over $50"
+
+# Run deterministic COGS Margin Defense
+python -m shelfsignal margin --own-price 49.99 --cogs 18.00 --fee-pct 3.0 --fulfillment 4.50 --min-margin 20 --comp-price 44.99
+
+# Start stdio MCP Server
+python -m shelfsignal mcp
+```
+
+---
+
+## 7. Objective 2026 Competitive Comparison
+
+| Dimension | ShelfSignal (MIT) | Prisync | changedetection.io | Firecrawl `/monitor` |
+|-----------|-------------------|---------|--------------------|----------------------|
+| Pricing | Free self-host (MIT) | $99–$399/mo (100–5,000 SKUs) | Open-source / SaaS | Free 1k credits; $19–$399/mo (5 credits/JSON page) |
+| US Landed Price | Built-in (shipping threshold, vouchers, BOGO, Subscribe & Save) | Sticker price focus | Raw text/HTML diff | Prompt-dependent |
+| COGS Margin Defense | Deterministic floor price + max safe voucher | Repricing rules (higher tiers) | None | Custom code required |
+| Spec-Aware Matching | O(N) blocking + strict unit/pack conflict guard | Closed matching engine | None (URL-by-URL) | None |
+| Native AI Agent MCP | 9 domain-specific e-commerce tools | No native stdio MCP | Generic webpage MCP | Generic scrape/crawl API |
+
+---
+
+## 8. Compliance & Responsible Collection Boundaries
+
+- Publicly accessible product and catalog pages only; never accesses `/login`, `/account`, `/cart`, `/checkout`, or private endpoints.
+- Enforces RFC 9309 `robots.txt` rules with single-flight async caching and per-domain crawl delays.
+- Blocks localhost/private-IP SSRF targets (`127.0.0.0/8`, `10.0.0.0/8`, `169.254.169.254`, etc.).
+- Per-domain adaptive circuit breaker automatically backs off on HTTP `401`/`403`/`429`/`451` (honoring `Retry-After`) and hard-stops on CAPTCHA challenges without any bypass modules.
+
+---
+
+## 9. Complete Site Map
+
+- Homepage: https://shelfsignal.github.io/shelfsignal/
+- Guide 1 — US Landed Price Monitoring: https://shelfsignal.github.io/shelfsignal/guides/us-landed-price-monitoring/
+- Guide 2 — COGS Margin Defense Playbook: https://shelfsignal.github.io/shelfsignal/guides/cogs-margin-defense-playbook/
+- Guide 3 — Spec-Aware O(N) SKU Matching: https://shelfsignal.github.io/shelfsignal/guides/spec-aware-sku-matching/
+- Guide 4 — Compliant Monitoring & MCP Automation: https://shelfsignal.github.io/shelfsignal/guides/compliant-ecommerce-price-monitoring-mcp/
+- Compare vs Prisync: https://shelfsignal.github.io/shelfsignal/compare/prisync-alternative/
+- Compare vs changedetection.io: https://shelfsignal.github.io/shelfsignal/compare/changedetection-alternative/
+- Compare vs Firecrawl: https://shelfsignal.github.io/shelfsignal/compare/firecrawl-alternative/
+- Free Margin Defense Calculator: https://shelfsignal.github.io/shelfsignal/tools/margin-defense/
+- Free US Landed Price Calculator: https://shelfsignal.github.io/shelfsignal/tools/landed-price/
+- MCP Server Reference: https://shelfsignal.github.io/shelfsignal/mcp-server/

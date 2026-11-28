@@ -1,0 +1,15 @@
+version: "3.9"
+
+services:
+  shelfsignal:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - shelfsignal_data:/data
+    environment:
+      - SHELFSIGNAL_LLM_PROVIDER=deterministic
+    restart: unless-stopped
+
+volumes:
+  shelfsignal_data:

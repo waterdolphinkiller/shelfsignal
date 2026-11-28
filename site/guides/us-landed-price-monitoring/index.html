@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>US Effective Landed Price Monitoring: Shipping Thresholds, BOGO & Subscribe & Save — ShelfSignal</title>
+  <meta name="description" content="Why sticker price tracking misleads US DTC brands. Learn how to compute true US checkout landed price across free-shipping thresholds, promo codes, BOGO 50% off, and Subscribe & Save." />
+  <meta property="og:title" content="US Effective Landed Price Monitoring: Shipping Thresholds, BOGO & Subscribe & Save — ShelfSignal" />
+  <meta property="og:description" content="Why sticker price tracking misleads US DTC brands. Learn how to compute true US checkout landed price across free-shipping thresholds, promo codes, BOGO 50% off, and Subscribe & Save." />
+  <meta property="og:type" content="article" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Why Sticker Price Lies in US E-Commerce.",
+    "description": "Why sticker price tracking misleads US DTC brands. Learn how to compute true US checkout landed price across free-shipping thresholds, promo codes, BOGO 50% off, and Subscribe & Save.",
+    "datePublished": "2026-11-28",
+    "dateModified": "2026-11-28",
+    "author": {"@type": "Organization", "name": "ShelfSignal"},
+    "publisher": {"@type": "Organization", "name": "ShelfSignal"},
+    "mainEntityOfPage": "https://shelfsignal.github.io/shelfsignal/guides/us-landed-price-monitoring/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is US effective landed price in e-commerce competitor monitoring?",
+        "acceptedAnswer": {"@type": "Answer", "text": "US effective landed price is the true checkout cost a shopper pays for one unit after applying active flat or percentage promo codes and adding estimated shipping when the order falls below a free-shipping threshold (such as Free shipping over $50)."}
+      }
+    ]
+  }
+  </script>
+  <link rel="canonical" href="https://shelfsignal.github.io/shelfsignal/guides/us-landed-price-monitoring/" />
+  <meta property="og:url" content="https://shelfsignal.github.io/shelfsignal/guides/us-landed-price-monitoring/" />
+  <meta property="og:image" content="https://shelfsignal.github.io/shelfsignal/assets/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://shelfsignal.github.io/shelfsignal/assets/og-card.png" />
+  <!-- v1.2.1-schema-start -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://shelfsignal.github.io/shelfsignal/guides/us-landed-price-monitoring/",
+      "url": "https://shelfsignal.github.io/shelfsignal/guides/us-landed-price-monitoring/",
+      "name": "US Effective Landed Price Monitoring Guide",
+      "isPartOf": {
+        "@id": "https://shelfsignal.github.io/shelfsignal/#website"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "ShelfSignal",
+          "item": "https://shelfsignal.github.io/shelfsignal/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "US Effective Landed Price Monitoring Guide",
+          "item": "https://shelfsignal.github.io/shelfsignal/guides/us-landed-price-monitoring/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <!-- v1.2.1-schema-end -->
+</head>
+<body>
+  <nav class="top">
+    <div class="nav-inner">
+      <a class="logo" href="../../index.html">ShelfSignal <span>v1.3.0 MIT</span></a>
+      <div class="nav-links">
+        <a href="../../guides/us-landed-price-monitoring/index.html" data-en="Guides" data-zh="深度指南">Guides</a>
+        <a href="../../compare/prisync-alternative/index.html" data-en="vs Prisync" data-zh="对比 Prisync">vs Prisync</a>
+        <a href="../../compare/changedetection-alternative/index.html" data-en="vs changedetection" data-zh="对比 changedetection">vs changedetection</a>
+        <a href="../../compare/firecrawl-alternative/index.html" data-en="vs Firecrawl" data-zh="对比 Firecrawl">vs Firecrawl</a>
+        <a href="../../tools/margin-defense/index.html" data-en="Margin Calculator" data-zh="毛利防御计算器">Margin Calculator</a>
+        <a href="../../tools/landed-price/index.html" data-en="Landed Price" data-zh="实付价工具">Landed Price</a>
+        <a href="../../mcp-server/index.html" data-en="MCP Server" data-zh="MCP 接入">MCP Server</a>
+        <button class="lang-btn" id="siteLangBtn" onclick="toggleSiteLang()">华语</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow" data-en="Field Guide 01 · US Checkout Economics" data-zh="实战指南 01 · 美国结账实付价">Field Guide 01 · US Checkout Economics</div>
+      <h1 data-en="Why Sticker Price Lies in US E-Commerce." data-zh="为什么在美国电商里，只看商品标价一定会误判。">Why Sticker Price Lies in US E-Commerce.</h1>
+      <p class="lead" data-en="A $27.99 product with $6.99 shipping under $50 costs more at checkout than your $32.99 free-shipping offer. Here is how to monitor what shoppers actually pay." data-zh="标价 $27.99 但满 $50 才免邮（另加 $6.99 运费）的竞品，结账总价反而比你 $32.99 包邮更贵。这篇指南讲清如何追踪真实结账实付价。">A $27.99 product with $6.99 shipping under $50 costs more at checkout than your $32.99 free-shipping offer. Here is how to monitor what shoppers actually pay.</p>
+      <div class="story-box" data-en="Picture a Denver coffee-gear brand selling a $32.99 pour-over dripper with free US shipping. A rival launches a $27.99 listing. A standard price tracker fires a red alert: 'Competitor is 15% cheaper!' If you panic-cut to $27.99, you just gave away $5 per order—even though the rival charges $6.99 shipping on orders under $50, making their real single-unit checkout price $34.98 ($1.99 MORE expensive than yours)." data-zh="想象一家丹佛咖啡器具品牌，手冲滤杯卖 $32.99 包邮。竞品挂出 $27.99，普通价格监控立刻拉响红警：“对手便宜了 15%！”如果你慌忙跟降到 $27.99，每单白白损失 $5——而实际上对手满 $50 才免邮，单买要加 $6.99 运费，结账实付价高达 $34.98，本来就比你贵 $1.99。">Picture a Denver coffee-gear brand selling a $32.99 pour-over dripper with free US shipping. A rival launches a $27.99 listing. A standard price tracker fires a red alert: 'Competitor is 15% cheaper!' If you panic-cut to $27.99, you just gave away $5 per order—even though the rival charges $6.99 shipping on orders under $50, making their real single-unit checkout price $34.98 ($1.99 MORE expensive than yours).</div>
+    </section>
+    <!-- v1.2.1-tldr-start -->
+    <aside class="tldr-box" aria-label="TL;DR Direct Answer">
+      <div class="tldr-label" data-en="TL;DR · Direct Answer" data-zh="核心结论 · 一句话总结">TL;DR · Direct Answer</div>
+      <div data-en="Sticker price misleads US DTC teams whenever a competitor charges $6.99 shipping under $50, runs BOGO 50% off, or discounts Subscribe & Save by 15%. ShelfSignal automatically extracts those checkout modifiers and computes the true US effective landed price so you never panic-match a rival who is already more expensive at checkout." data-zh="当竞品设置满 $50 免邮（不足加收 $6.99 运费）、第二件半价或 85 折订阅价时，单纯盯商品标价一定会误判。ShelfSignal 自动解析这些美区结账条件并计算真实结账实付价，防止你对本就更贵的竞品盲目跟降。">Sticker price misleads US DTC teams whenever a competitor charges $6.99 shipping under $50, runs BOGO 50% off, or discounts Subscribe & Save by 15%. ShelfSignal automatically extracts those checkout modifiers and computes the true US effective landed price so you never panic-match a rival who is already more expensive at checkout.</div>
+    </aside>
+    <!-- v1.2.1-tldr-end -->
+
+    <h2 data-en="The 4 US Checkout Modifiers Generic Scrapers Ignore" data-zh="普通爬虫最常忽略的 4 个美国结账变量">The 4 US Checkout Modifiers Generic Scrapers Ignore</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Modifier Pattern</th>
+          <th>Real-World US Example</th>
+          <th>Sticker Price</th>
+          <th>Effective Landed / Unit Price</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Free Shipping Threshold</strong></td>
+          <td>Free shipping over $50 ($6.99 flat under)</td>
+          <td>$27.99</td>
+          <td><strong>$34.98</strong> (+$6.99 shipping)</td>
+        </tr>
+        <tr>
+          <td><strong>Flat Checkout Voucher</strong></td>
+          <td>$5 off at checkout + Free shipping over $50</td>
+          <td>$32.99</td>
+          <td><strong>$34.98</strong> ($27.99 + $6.99 shipping)</td>
+        </tr>
+        <tr>
+          <td><strong>BOGO 50% Off</strong></td>
+          <td>Buy One Get One 50% Off (2-unit cart)</td>
+          <td>$40.00</td>
+          <td><strong>$30.00 / unit</strong> (25% effective discount)</td>
+        </tr>
+        <tr>
+          <td><strong>Subscribe &amp; Save</strong></td>
+          <td>Subscribe &amp; Save 15% + free shipping</td>
+          <td>$36.00</td>
+          <td><strong>$30.60 / unit</strong> (recurring anchor)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 data-en="Run It Locally in 1 Command" data-zh="一条命令在本地算出美区实付价">Run It Locally in 1 Command</h2>
+    <pre><code>python -m shelfsignal landed-price 32.99 --currency USD --promo "$5 off" --shipping "Free shipping over $50"</code></pre>
+    <p data-en="ShelfSignal returns a deterministic JSON breakdown showing base_price, voucher_flat_off, estimated_shipping_fee, effective_landed_price, and bundle/subscription unit equivalents—ready for your pricing dashboard or Claude Code MCP agent." data-zh="ShelfSignal 会输出确定性的 JSON 拆解结果，完整列出原价、券减、估算运费、结账实付价以及套装/订阅折算单价，可直接接入看板或 Claude Code MCP 代理。">ShelfSignal returns a deterministic JSON breakdown showing <code class="inline-code">base_price</code>, <code class="inline-code">voucher_flat_off</code>, <code class="inline-code">estimated_shipping_fee</code>, <code class="inline-code">effective_landed_price</code>, and bundle/subscription unit equivalents—ready for your pricing dashboard or Claude Code MCP agent.</p>
+
+    <div class="cta-row">
+      <a class="btn" href="../../tools/landed-price/index.html" data-en="Open Interactive Landed Price Calculator" data-zh="打开交互式美区实付价计算器">Open Interactive Landed Price Calculator</a>
+      <a class="btn secondary" href="../cogs-margin-defense-playbook/index.html" data-en="Next Guide: COGS Margin Defense →" data-zh="下一篇：COGS 毛利防御手册 →">Next Guide: COGS Margin Defense →</a>
+    </div>
+  </main>
+
+  <footer>
+    ShelfSignal v1.3.0 · MIT License ·
+    <a href="../../llms.txt">llms.txt</a>
+    <a href="../../llms-full.txt">llms-full.txt</a>
+    <a href="../../sitemap.xml">sitemap.xml</a>
+    <a href="../../robots.txt">robots.txt</a>
+    <a href="../../mcp-server/index.html">MCP Server</a>
+  </footer>
+  <script src="../../assets/i18n.js"></script>
+</body>
+</html>

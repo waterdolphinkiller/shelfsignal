@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShelfSignal v1.0.4 — Competitive Product Intelligence Console</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --surface: #fffdf8;
+      --surface-alt: #efeae0;
+      --ink: #172126;
+      --muted: #5c6b73;
+      --teal: #134652;
+      --teal-soft: #e2eff1;
+      --amber: #c75d24;
+      --amber-soft: #faeae1;
+      --green: #1d6f42;
+      --green-soft: #e3f3ea;
+      --red: #b42318;
+      --red-soft: #fde8e7;
+      --border: #dfd8c8;
+      --radius: 10px;
+      --shadow: 0 10px 28px rgba(19, 70, 82, 0.12);
+    }
+    * { box-sizing: border-box; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--surface-alt); }
+    ::-webkit-scrollbar-thumb { background: #bfb6a3; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--teal); }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--teal);
+      color: #fffdf8;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 3px solid var(--amber);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .brand span { font-size: 11px; opacity: 0.9; background: rgba(255,255,255,0.16); padding: 2px 8px; border-radius: 4px; }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .cmd-trigger {
+      background: rgba(255,255,255,0.14);
+      color: #fffdf8;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cmd-trigger kbd { background: rgba(0,0,0,0.25); padding: 1px 6px; border-radius: 4px; font-size: 11px; font-family: inherit; }
+    .pill { font-size: 11px; background: rgba(255,255,255,0.14); padding: 4px 10px; border-radius: 999px; }
+    select, input, textarea, button {
+      font-family: inherit;
+      font-size: 13px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+    }
+    select, input, textarea { background: var(--surface); color: var(--ink); }
+    textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    button {
+      background: var(--amber);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.98); }
+    button.secondary { background: var(--surface); color: var(--teal); border: 1px solid var(--teal); }
+    button.ghost { background: transparent; color: #fffdf8; border: 1px solid rgba(255,255,255,0.3); }
+    button.danger { background: var(--red); color: #fff; }
+    main { max-width: 1320px; margin: 20px auto; padding: 0 22px 56px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 15px;
+    }
+    .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; }
+    .tab { background: transparent; color: var(--muted); border: 1px solid transparent; padding: 7px 13px; }
+    .tab.active { background: var(--teal); color: #fff; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 16px; color: var(--teal); display: flex; justify-content: space-between; align-items: center; }
+    .hidden { display: none !important; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--surface-alt); user-select: none; }
+    th.sortable { cursor: pointer; }
+    th.sortable:hover { color: var(--teal); }
+    tbody tr.clickable { cursor: pointer; transition: background 0.12s; }
+    tbody tr.clickable:hover { background: var(--teal-soft); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge.drop { background: var(--amber-soft); color: var(--amber); }
+    .badge.oos { background: var(--red-soft); color: var(--red); }
+    .badge.ok { background: var(--green-soft); color: var(--green); }
+    .badge.info { background: var(--teal-soft); color: var(--teal); }
+    .row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    .row input { flex: 1; min-width: 170px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    pre { background: var(--surface-alt); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 12px; margin: 8px 0 0; max-height: 300px; }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .fpill {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .fpill.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .dropzone {
+      border: 2px dashed #bfb6a3;
+      border-radius: 8px;
+      padding: 12px 16px;
+      background: #faf8f3;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+      transition: all 0.15s;
+    }
+    .dropzone.dragover { border-color: var(--amber); background: var(--amber-soft); color: var(--ink); }
+    .chip-tray { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .field-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid var(--teal);
+      cursor: grab;
+      user-select: none;
+    }
+    .field-chip:active { cursor: grabbing; }
+    .picker-box {
+      border: 2px dashed var(--teal);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      min-height: 160px;
+      max-height: 280px;
+      overflow: auto;
+      cursor: crosshair;
+    }
+    .picker-box *:hover { outline: 2px solid var(--amber); background: var(--amber-soft); }
+    .picker-box .drop-target-hover { outline: 2px solid var(--green) !important; background: var(--green-soft) !important; }
+    /* Empty State Card */
+    .empty-hero {
+      background: linear-gradient(135deg, #134652 0%, #1d5d6b 100%);
+      color: #fffdf8;
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    /* Slide-over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 38, 0.45);
+      z-index: 60;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .drawer {
+      width: 460px;
+      max-width: 94vw;
+      background: var(--surface);
+      height: 100%;
+      padding: 22px;
+      overflow-y: auto;
+      box-shadow: -8px 0 28px rgba(0,0,0,0.18);
+    }
+    /* Command Palette Modal (Ctrl+K) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 33, 38, 0.5);
+      z-index: 80;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 10vh;
+    }
+    .cmd-modal {
+      width: 560px;
+      max-width: 92vw;
+      background: var(--surface);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .cmd-modal input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      font-size: 15px;
+      border-radius: 0;
+      outline: none;
+    }
+    .cmd-list { max-height: 340px; overflow-y: auto; padding: 6px; }
+    .cmd-item {
+      padding: 10px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .cmd-item:hover { background: var(--teal-soft); }
+    /* Toast Container */
+    .toast-wrap {
+      position: fixed;
+      pointer-events: none;
+      right: 20px;
+      bottom: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--teal);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--amber);
+      animation: fadein 0.18s ease;
+    }
+    .toast.error { background: var(--red); }
+    .toast.success { background: var(--green); }
+    @keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    a { color: var(--teal); text-decoration: none; font-weight: 500; }
+    a:hover { text-decoration: underline; }
+    @media (max-width: 860px) { .kpis, .grid-2 { grid-template-columns: 1fr; } }
+
+    .onboarding-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--amber); border-radius:10px; padding:12px 16px; margin-bottom:16px; }
+    .ob-steps { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .ob-step { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface-alt); color:var(--ink); font-size:12px; font-weight:600; cursor:pointer; }
+    .ob-step:hover { border-color:var(--teal); background:var(--teal-soft); color:var(--teal); }
+    .ob-num { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; background:var(--teal); color:#fff; font-size:11px; font-weight:700; }
+    .ob-close { background:transparent; border:none; color:var(--muted); font-size:16px; cursor:pointer; padding:2px 6px; }
+    .saved-views-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:8px 0 12px; padding:8px 10px; background:var(--surface-alt); border:1px dashed var(--border); border-radius:8px; font-size:12px; }
+    .saved-view-chip { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:var(--surface); border:1px solid var(--border); color:var(--teal); font-weight:600; cursor:grab; user-select:none; }
+    .saved-view-chip:hover { border-color:var(--teal); background:var(--teal-soft); }
+    .saved-view-chip.dragging { opacity:0.45; }
+    .saved-view-chip .sv-del { border:none; background:transparent; color:var(--muted); font-size:13px; cursor:pointer; padding:0 2px; line-height:1; }
+    .saved-view-chip .sv-del:hover { color:var(--red); }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .tabs { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+    .tabs .tab { white-space: nowrap; flex: 0 0 auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>ShelfSignal</h1>
+      <span>v1.0.4</span>
+      <button class="cmd-trigger" onclick="openCmdPalette()">
+        <span data-i18n="quick_find">Quick Find...</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+    </div>
+    <div class="controls">
+      <span class="pill" id="schedBadge">Scheduler: standby</span>
+      <select id="wsSelect" onchange="loadWorkspaceData()"></select>
+      <button class="ghost" onclick="seedDemoFromUi()" data-i18n="btn_demo">Load Demo</button>
+      <button class="secondary" onclick="triggerSchedulerTick()" data-i18n="btn_run_due">Run Due</button>
+      <button class="secondary" onclick="exportCsv()" data-i18n="btn_csv">CSV</button>
+      <button onclick="openWeeklyReport()" data-i18n="btn_report">PDF Report</button>
+      <button class="ghost" id="langToggle" onclick="toggleLang()">华语</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="emptyHero" class="empty-hero hidden">
+      <div>
+        <h2 style="margin:0 0 6px;color:#fff" data-i18n="empty_title">Welcome to ShelfSignal</h2>
+        <div style="font-size:13px;opacity:0.9" data-i18n="empty_desc">No workspace data yet. Load our 14-day US DTC demo workspace in one click to explore price curves, landed prices &amp; margin defense.</div>
+      </div>
+      <button onclick="seedDemoFromUi()" style="padding:10px 18px;font-size:14px" data-i18n="empty_cta">Load 14-Day US Demo Now</button>
+    </div>
+
+    <div id="onboardingBar" class="onboarding-bar">
+      <div class="ob-steps">
+        <span style="font-size:12px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:0.04em" data-i18n="ob_label">Quick Start</span>
+        <button type="button" class="ob-step" onclick="runOnboardingStep(1)"><span class="ob-num">1</span><span data-i18n="ob_step1">Drop URLs or Load Demo</span></button>
+        <button type="button" class="ob-step" onclick="runOnboardingStep(2)"><span class="ob-num">2</span><span data-i18n="ob_step2">Set COGS &amp; Margin Floor</span></button>
+        <button type="button" class="ob-step" onclick="runOnboardingStep(3)"><span class="ob-num">3</span><span data-i18n="ob_step3">Review Signals &amp; Act</span></button>
+      </div>
+      <button type="button" class="ob-close" onclick="dismissOnboarding()" title="Dismiss" aria-label="Dismiss Quick Start">×</button>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label" data-i18n="kpi_skus">Monitored SKUs</div><div class="value" id="kpiSkus">0</div></div>
+      <div class="kpi"><div class="label" data-i18n="kpi_events">Verified Events</div><div class="value" id="kpiEvents">0</div></div>
+      <div class="kpi"><div class="label" data-i18n="kpi_rate">Extraction Success</div><div class="value" id="kpiRate">0%</div></div>
+      <div class="kpi"><div class="label" data-i18n="kpi_useful">Useful Signals</div><div class="value" id="kpiUseful">0</div></div>
+    </div>
+
+    <div class="panel">
+      <h2 data-i18n="nl_heading">Ask Your Competitive Data (EN / 中文)</h2>
+      <div class="row">
+        <input id="nlInput" placeholder="e.g. Which competitors dropped price over 5% in the past 7 days? / 过去 7 天哪些竞品降价超过 5%？" />
+        <button onclick="runNlQuery()" data-i18n="btn_query">Query</button>
+      </div>
+      <div id="nlOutput"></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="matrix" onclick="switchTab('matrix', this)" data-i18n="tab_matrix">Price &amp; Landed Matrix</button>
+      <button class="tab" data-tab="margin" onclick="switchTab('margin', this)" data-i18n="tab_margin">Margin Defense</button>
+      <button class="tab" data-tab="events" onclick="switchTab('events', this)" data-i18n="tab_events">Change Feed</button>
+      <button class="tab" data-tab="matches" onclick="switchTab('matches', this)" data-i18n="tab_matches">Product Matching</button>
+      <button class="tab" data-tab="catalog" onclick="switchTab('catalog', this)" data-i18n="tab_catalog">Catalog Discovery</button>
+      <button class="tab" data-tab="studio" onclick="switchTab('studio', this)" data-i18n="tab_studio">Visual Adapter Studio</button>
+      <button class="tab" data-tab="tools" onclick="switchTab('tools', this)" data-i18n="tab_tools">Calculators</button>
+    </div>
+
+    <section id="tab-matrix" class="panel">
+      <h2>
+        <span data-i18n="matrix_title">Competitor List Price vs. Effective Landed Price</span>
+        <span style="font-size:12px;font-weight:400;color:var(--muted)" data-i18n="matrix_hint">Click any row to open 14-day chart &amp; COGS editor</span>
+      </h2>
+      <div id="urlDropzone" class="dropzone" data-i18n="drop_urls">Drag &amp; drop a .csv or .txt file of competitor URLs here to bulk-import monitors, or paste a URL below.</div>
+      <div class="row">
+        <input id="newMonitorUrl" placeholder="https://competitor.example/product/item-a" />
+        <button onclick="addMonitor()" data-i18n="btn_add_monitor">+ Add Monitor</button>
+      </div>
+      <div class="row">
+        <input id="matrixSearch" oninput="renderMatrix()" placeholder="Filter by title, SKU, or domain..." />
+        <select id="matrixDomainFilter" onchange="renderMatrix()"><option value="">All Stores</option></select>
+        <div class="filter-pills">
+          <button class="fpill active" onclick="setStockFilter('all', this)" data-i18n="f_all">All</button>
+          <button class="fpill" onclick="setStockFilter('in_stock', this)" data-i18n="f_instock">In Stock</button>
+          <button class="fpill" onclick="setStockFilter('out_of_stock', this)" data-i18n="f_oos">Out of Stock</button>
+          <button class="fpill" onclick="setStockFilter('own', this)" data-i18n="f_own">Own Store</button>
+          <button class="fpill" onclick="setStockFilter('promo', this)" data-i18n="f_promo">Promo Active</button>
+          <button class="fpill" onclick="setStockFilter('shipping_added', this)" data-i18n="f_ship_added">Shipping Added</button>
+        </div>
+      </div>
+      <div class="saved-views-row" id="savedViewsRow">
+        <span style="color:var(--muted);font-weight:600" data-i18n="sv_label">Saved Views (drag to reorder):</span>
+        <div id="savedViewsList" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        <div id="svFormWrap" style="margin-left:auto;display:flex;gap:6px;align-items:center">
+          <button type="button" id="svOpenBtn" class="secondary" style="padding:4px 10px;font-size:12px" onclick="openSaveViewForm()" data-i18n="sv_save">+ Save Current View</button>
+          <input id="svNameInput" class="hidden" style="width:170px;padding:4px 8px;font-size:12px" placeholder="View name..." onkeydown="if(event.key==='Enter')confirmSaveView();if(event.key==='Escape')closeSaveViewForm();" />
+          <button type="button" id="svConfirmBtn" class="hidden" style="padding:4px 10px;font-size:12px" onclick="confirmSaveView()">Save</button>
+          <button type="button" id="svCancelBtn" class="secondary hidden" style="padding:4px 8px;font-size:12px" onclick="closeSaveViewForm()" aria-label="Cancel">×</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" onclick="sortMatrix('title')">Product ↕</th>
+            <th class="sortable" onclick="sortMatrix('site_domain')">Store ↕</th>
+            <th class="sortable" onclick="sortMatrix('price')">List Price ↕</th>
+            <th class="sortable" onclick="sortMatrix('effective_landed_price')">Landed Price ↕</th>
+            <th>Availability</th>
+            <th>Promo / Shipping</th>
+            <th class="sortable" onclick="sortMatrix('confidence')">Confidence ↕</th>
+          </tr>
+        </thead>
+        <tbody id="matrixBody"><tr><td colspan="7">Loading...</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="tab-margin" class="panel hidden">
+      <h2 data-i18n="margin_title">Margin Defense &amp; Action Recommendations (Deterministic COGS Engine)</h2>
+      <div class="row">
+        <input id="mdOwn" type="number" step="0.01" value="38.00" placeholder="Own Price ($)" />
+        <input id="mdCogs" type="number" step="0.01" value="16.50" placeholder="COGS ($)" />
+        <input id="mdShip" type="number" step="0.01" value="5.50" placeholder="3PL Fulfillment ($)" />
+        <input id="mdFloor" type="number" step="1" value="25" placeholder="Min Margin %" />
+        <input id="mdComp" type="number" step="0.01" value="32.99" placeholder="Competitor Price ($)" />
+        <select id="mdAvail"><option value="in_stock">Competitor In Stock</option><option value="out_of_stock">Competitor Out of Stock</option></select>
+        <button onclick="runMarginSim()" data-i18n="btn_eval">Evaluate Action</button>
+      </div>
+      <pre id="mdSimOut">Click "Evaluate Action" to simulate net profit, margin floor &amp; safe voucher ceiling.</pre>
+      <h3 style="margin-top:18px;font-size:14px;color:var(--teal)" data-i18n="margin_live">Workspace Live Recommendations</h3>
+      <table>
+        <thead>
+          <tr><th>Action</th><th>Own vs Rival</th><th>Current Margin</th><th>Floor Price</th><th>Max Safe Voucher</th><th>Rationale</th></tr>
+        </thead>
+        <tbody id="marginBody"><tr><td colspan="6">Loading recommendations...</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="tab-events" class="panel hidden">
+      <h2 data-i18n="events_title">Verified Change Events &amp; Evidence Chain</h2>
+      <div class="row">
+        <div class="filter-pills">
+          <button class="fpill active" onclick="setEventFilter('all', this)">All</button>
+          <button class="fpill" onclick="setEventFilter('price_drop', this)">Price Drop</button>
+          <button class="fpill" onclick="setEventFilter('stock_out', this)">Stock Out</button>
+          <button class="fpill" onclick="setEventFilter('promotion_change', this)">Promo</button>
+          <button class="fpill" onclick="setEventFilter('product_added', this)">New SKU</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Time</th><th>Event</th><th>Product</th><th>Summary</th><th>Evidence</th><th>Signal Feedback</th></tr>
+        </thead>
+        <tbody id="eventsBody"><tr><td colspan="6">Loading...</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="tab-matches" class="panel hidden">
+      <h2 data-i18n="matches_title">Cross-Site Product Match Review Queue</h2>
+      <button class="secondary" style="margin-bottom:12px" onclick="runMatching()" data-i18n="btn_match">Run O(N) Auto-Matching</button>
+      <table>
+        <thead>
+          <tr><th>Left SKU</th><th>Right SKU</th><th>Level</th><th>Score</th><th>Reason</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody id="matchesBody"><tr><td colspan="7">No match candidates yet.</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="tab-catalog" class="panel hidden">
+      <h2 data-i18n="catalog_title">Catalog Discovery — Auto-Detect New &amp; Removed Competitor SKUs</h2>
+      <div class="row">
+        <input id="catUrl" value="https://vervebeauty.example/collections/skincare" placeholder="Competitor category URL" />
+        <label><input type="checkbox" id="catAutoEnroll" checked /> <span data-i18n="auto_enroll">Auto-enroll new SKUs</span></label>
+        <button onclick="runCatalogDiscovery()" data-i18n="btn_scan">Scan Catalog HTML</button>
+      </div>
+      <textarea id="catHtml" rows="5" placeholder="Paste category/collection page HTML here to discover newly listed or delisted SKUs..."></textarea>
+      <pre id="catOutput">Scan results will appear here.</pre>
+    </section>
+
+    <section id="tab-studio" class="panel hidden">
+      <h2 data-i18n="studio_title">Visual YAML Adapter Studio (Drag Chips or Click to Bind)</h2>
+      <div id="htmlDropzone" class="dropzone" data-i18n="drop_html">Drag &amp; drop a saved .html product page here, or paste HTML below.</div>
+      <div class="row">
+        <input id="adName" value="my_custom_store" placeholder="Adapter name" />
+        <input id="adDomain" value="mystore.example" placeholder="Store domain" />
+        <select id="adCurrency"><option value="USD">USD</option><option value="CAD">CAD</option><option value="GBP">GBP</option><option value="EUR">EUR</option><option value="MYR">MYR</option><option value="SGD">SGD</option></select>
+        <button class="secondary" onclick="autoDetectSelectors()" data-i18n="btn_autodetect">1-Click Auto-Detect</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted)" data-i18n="chip_hint">Drag any field chip below directly onto an element in the preview box (or click a chip then click an element):</div>
+      <div class="chip-tray" id="chipTray">
+        <span class="field-chip" draggable="true" data-field="title">⠿ Title</span>
+        <span class="field-chip" draggable="true" data-field="price">⠿ Price</span>
+        <span class="field-chip" draggable="true" data-field="original_price">⠿ Original Price</span>
+        <span class="field-chip" draggable="true" data-field="availability">⠿ Availability</span>
+        <span class="field-chip" draggable="true" data-field="promotion_text">⠿ Promotion</span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <textarea id="adHtml" rows="6" placeholder="<h1 class='item-name'>Ceramide Cleanser 16 fl oz</h1><span class='sale'>$32.99</span>"></textarea>
+          <div class="row" style="margin-top:8px">
+            <button class="secondary" onclick="renderPickerPreview()" data-i18n="btn_render">Render Preview</button>
+            <button onclick="previewYamlAdapter()" data-i18n="btn_preview_yaml">Test &amp; Preview</button>
+            <button onclick="saveYamlAdapter()" data-i18n="btn_save_yaml">Save YAML</button>
+          </div>
+          <div id="pickerPreview" class="picker-box">Click "Render Preview" or drop an .html file to bind elements visually.</div>
+        </div>
+        <div>
+          <div class="row"><input id="sel_title" placeholder="title selector" /></div>
+          <div class="row"><input id="sel_price" placeholder="price selector" /></div>
+          <div class="row"><input id="sel_original_price" placeholder="original_price selector" /></div>
+          <div class="row"><input id="sel_availability" placeholder="availability selector" /></div>
+          <div class="row"><input id="sel_promotion_text" placeholder="promotion_text selector" /></div>
+          <pre id="adOutput">Preview output and generated YAML will appear here.</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-tools" class="panel hidden">
+      <h2 data-i18n="tools_title">Effective Landed Price &amp; E-Commerce Calculators</h2>
+      <div class="grid-2">
+        <div>
+          <h3>US Effective Landed Price Calculator</h3>
+          <div class="row">
+            <input id="lpPrice" type="number" step="0.01" value="32.99" placeholder="List price ($)" />
+            <input id="lpPromo" value="Flash Sale $5 off" placeholder="Promo text" />
+            <input id="lpShip" value="Free shipping over $50" placeholder="Shipping text" />
+            <button onclick="runLandedCalc()">Compute</button>
+          </div>
+          <pre id="lpResult">Calculates real net unit price + estimated shipping + BOGO unit cost.</pre>
+        </div>
+        <div>
+          <h3>Price Change % Calculator</h3>
+          <div class="row">
+            <input id="calcOld" type="number" step="0.01" value="39.90" placeholder="Old price" />
+            <input id="calcNew" type="number" step="0.01" value="34.90" placeholder="New price" />
+            <button onclick="runPriceCalc()">Calculate %</button>
+          </div>
+          <pre id="calcResult">Enter old and new price to calculate delta %.</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-Over Product Detail Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="if(event.target===this) closeDrawer()">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 id="drawerTitle" style="margin:0;font-size:17px;color:var(--teal)">SKU Details</h2>
+        <button class="secondary" onclick="closeDrawer()">✕</button>
+      </div>
+      <div id="drawerMeta" style="font-size:13px;color:var(--muted);margin-bottom:12px"></div>
+      <div id="drawerChart" style="margin-bottom:16px"></div>
+      <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:12px">
+        <h3 style="margin:0 0 10px;font-size:14px;color:var(--teal)" data-i18n="drawer_econ">Unit Economics (Margin Defense)</h3>
+        <div class="row">
+          <input id="drCogs" type="number" step="0.01" value="16.50" placeholder="COGS ($)" />
+          <input id="drFee" type="number" step="0.1" value="3.0" placeholder="Fee %" />
+        </div>
+        <div class="row">
+          <input id="drFulfill" type="number" step="0.01" value="5.50" placeholder="3PL Fulfillment ($)" />
+          <input id="drFloor" type="number" step="1" value="25" placeholder="Min Margin %" />
+        </div>
+        <div class="row">
+          <button onclick="saveDrawerEconomics()" data-i18n="btn_save_econ">Save Economics</button>
+          <button class="secondary" onclick="runDrawerMonitorNow(false)" data-i18n="btn_check_now">Check Now</button>
+          <button class="secondary" onclick="runDrawerMonitorNow(true)" data-i18n="btn_check_browser">Browser Mode (JS)</button>
+          <button class="danger" onclick="deleteDrawerMonitor()" data-i18n="btn_delete">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ctrl+K Command Palette -->
+  <div id="cmdBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeCmdPalette()">
+    <div class="cmd-modal">
+      <input id="cmdInput" oninput="renderCmdList()" placeholder="Jump to any feature, tab, or SKU... (Esc to close)" />
+      <div id="cmdList" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    const I18N = {
+      en: {
+        quick_find: "Quick Find...", btn_demo: "Load Demo", btn_run_due: "Run Due", btn_csv: "CSV", btn_report: "PDF Report",
+        empty_title: "Welcome to ShelfSignal", empty_desc: "No workspace data yet. Load our 14-day US DTC & Agency demo workspace in one click.", empty_cta: "Load 14-Day US Demo Now",
+        kpi_skus: "Monitored SKUs", kpi_events: "Verified Events", kpi_rate: "Extraction Success", kpi_useful: "Useful Signals",
+        nl_heading: "Ask Your Competitive Data (EN / 中文)", btn_query: "Query",
+        tab_matrix: "Price & Landed Matrix", tab_margin: "Margin Defense", tab_events: "Change Feed", tab_matches: "Product Matching", tab_catalog: "Catalog Discovery", tab_studio: "Visual Adapter Studio", tab_tools: "Calculators",
+        matrix_title: "Competitor List Price vs. Effective Landed Price", matrix_hint: "Click any row for 14-day chart & COGS editor",
+        drop_urls: "Drag & drop a .csv or .txt file of competitor URLs here to bulk-import monitors, or paste a URL below.",
+        btn_add_monitor: "+ Add Monitor", f_all: "All", f_instock: "In Stock", f_oos: "Out of Stock", f_own: "Own Store",
+        margin_title: "Margin Defense & Action Recommendations", btn_eval: "Evaluate Action", margin_live: "Workspace Live Recommendations",
+        events_title: "Verified Change Events & Evidence Chain", matches_title: "Cross-Site Product Match Review Queue", btn_match: "Run O(N) Auto-Matching",
+        catalog_title: "Catalog Discovery — New & Removed SKUs", auto_enroll: "Auto-enroll new SKUs", btn_scan: "Scan Catalog HTML",
+        studio_title: "Visual YAML Adapter Studio (Drag Chips or Click to Bind)", drop_html: "Drag & drop a saved .html product page here, or paste HTML below.",
+        btn_autodetect: "1-Click Auto-Detect", chip_hint: "Drag any field chip below directly onto an element in the preview box (or click a chip then click an element):",
+        btn_render: "Render Preview", btn_preview_yaml: "Test & Preview", btn_save_yaml: "Save YAML", tools_title: "Effective Landed Price & Calculators",
+        drawer_econ: "Unit Economics (Margin Defense)", btn_save_econ: "Save Economics", btn_check_now: "Check Now", btn_delete: "Delete"
+      },
+      zh: {
+        quick_find: "快速搜索功能/商品...", btn_demo: "加载演示", btn_run_due: "立即巡检", btn_csv: "导出 CSV", btn_report: "PDF 周报",
+        empty_title: "欢迎使用 ShelfSignal 竞品情报台", empty_desc: "当前尚无工作区数据，点击下方按钮 1 秒加载 14 天美国 DTC 电商品牌演示数据（含折线图、实付价与毛利防御）。", empty_cta: "一键加载 14 天美国演示数据",
+        kpi_skus: "监控商品数", kpi_events: "已核验异动", kpi_rate: "字段提取成功率", kpi_useful: "有效商业信号",
+        nl_heading: "自然语言数据查询（支持中文 / EN）", btn_query: "查询",
+        tab_matrix: "比价与实付价矩阵", tab_margin: "毛利防御决策", tab_events: "异动证据流", tab_matches: "跨站商品匹配", tab_catalog: "类目新品发现", tab_studio: "可视化适配器工坊", tab_tools: "实付价与计算器",
+        matrix_title: "竞品标价 vs 等效实付价（含运费/折扣）矩阵", matrix_hint: "点击任意商品行，展开 14 天折线图与成本毛利设置",
+        drop_urls: "直接拖入包含竞品链接的 .csv / .txt 文件批量导入监控，或在下方粘贴单条链接。",
+        btn_add_monitor: "+ 添加监控", f_all: "全部", f_instock: "有货", f_oos: "缺货", f_own: "自家店铺",
+        margin_title: "毛利防御与行动建议（COGS 确定性引擎）", btn_eval: "测算决策", margin_live: "当前工作区实时策略建议",
+        events_title: "已核验变化事件与完整证据链", matches_title: "跨站同款匹配人工复核队列", btn_match: "运行 O(N) 自动匹配",
+        catalog_title: "类目巡检 — 自动发现新品与下架 SKU", auto_enroll: "新发现商品自动加入监控", btn_scan: "扫描类目 HTML",
+        studio_title: "零代码可视化 YAML 适配器工坊（支持拖拽绑定）", drop_html: "直接拖入本地保存的 .html 商品页，或在下方粘贴代码。",
+        btn_autodetect: "一键智能识别", chip_hint: "将下方字段标签直接拖放到预览区元素上绑定（或先点标签再点元素）：",
+        btn_render: "渲染预览", btn_preview_yaml: "测试解析", btn_save_yaml: "保存 YAML", tools_title: "等效实付价与折扣计算器",
+        drawer_econ: "单品成本与毛利红线设置", btn_save_econ: "保存成本", btn_check_now: "立刻抓取", btn_delete: "删除监控"
+      }
+    };
+
+    function _getLang() { try { return localStorage.getItem('shelfsignal_lang') || 'en'; } catch(e) { return 'en'; } }
+    function _setLang(v) { try { localStorage.setItem('shelfsignal_lang', v); } catch(e) {} }
+    let lang = _getLang();
+    let currentWs = null;
+    let allComp = [];
+    let allEvents = [];
+    let stockFilter = 'all';
+    let eventFilter = 'all';
+    let sortKey = 'price';
+    let sortAsc = true;
+    let activePickField = 'title';
+    let activeDrawerMonitor = null;
+
+    function toast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function applyLang() {
+      const dict = I18N[lang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.getElementById('langToggle').textContent = lang === 'en' ? '华语' : 'EN';
+    }
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'zh' : 'en';
+      _setLang(lang);
+      applyLang();
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('section[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else {
+        const t = document.querySelector(`.tab[data-tab="${name}"]`);
+        if (t) t.classList.add('active');
+      }
+    }
+
+
+    // ---------- 3-Step Onboarding & Draggable Saved Filter Views ----------
+    const DEFAULT_SAVED_VIEWS = [
+      { id: 'sv_instock', name: 'In-Stock Rivals', search: '', domain: '', stockFilter: 'in_stock', sortKey: 'effective_landed_price', sortAsc: true },
+      { id: 'sv_promo', name: 'Active Promos', search: '', domain: '', stockFilter: 'promo', sortKey: 'price', sortAsc: true }
+    ];
+    let dragViewIdx = null;
+
+    function _getSavedViews() {
+      try {
+        const raw = localStorage.getItem('ss_saved_views_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_SAVED_VIEWS.slice();
+    }
+    function _setSavedViews(list) {
+      try { localStorage.setItem('ss_saved_views_v1', JSON.stringify(list)); } catch (e) {}
+    }
+
+    function initOnboardingAndViews() {
+      try {
+        if (localStorage.getItem('ss_ob_dismissed') === '1') {
+          const bar = document.getElementById('onboardingBar');
+          if (bar) bar.classList.add('hidden');
+        }
+      } catch (e) {}
+      renderSavedViews();
+    }
+
+    function dismissOnboarding() {
+      const bar = document.getElementById('onboardingBar');
+      if (bar) bar.classList.add('hidden');
+      try { localStorage.setItem('ss_ob_dismissed', '1'); } catch (e) {}
+    }
+
+    function runOnboardingStep(step) {
+      if (step === 1) {
+        switchTab('matrix');
+        const inp = document.getElementById('newMonitorUrl');
+        if (inp) { inp.focus(); inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        toast(lang === 'zh' ? '可将 CSV/TXT 链接表直接拖入上方虚线框，或点右上角加载 Demo' : 'Drag a CSV/TXT URL list into the dropzone or paste a URL below.');
+      } else if (step === 2) {
+        switchTab('margin');
+        const cogs = document.getElementById('mdCogs');
+        if (cogs) cogs.focus();
+      } else if (step === 3) {
+        switchTab('events');
+      }
+    }
+
+    function renderSavedViews() {
+      const box = document.getElementById('savedViewsList');
+      if (!box) return;
+      const views = _getSavedViews();
+      box.innerHTML = '';
+      views.forEach((v, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'saved-view-chip';
+        chip.draggable = true;
+        chip.title = lang === 'zh' ? '点击应用筛选，拖拽调整顺序' : 'Click to apply view; drag to reorder';
+        const label = document.createElement('span');
+        label.textContent = v.name;
+        label.onclick = () => applySavedView(v);
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'sv-del';
+        del.textContent = '×';
+        del.onclick = (e) => {
+          e.stopPropagation();
+          const next = _getSavedViews().filter(x => x.id !== v.id);
+          _setSavedViews(next);
+          renderSavedViews();
+        };
+        chip.appendChild(label);
+        chip.appendChild(del);
+        chip.addEventListener('dragstart', () => { dragViewIdx = idx; chip.classList.add('dragging'); });
+        chip.addEventListener('dragend', () => { dragViewIdx = null; chip.classList.remove('dragging'); });
+        chip.addEventListener('dragover', (e) => e.preventDefault());
+        chip.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (dragViewIdx === null || dragViewIdx === idx) return;
+          const cur = _getSavedViews();
+          const [moved] = cur.splice(dragViewIdx, 1);
+          cur.splice(idx, 0, moved);
+          _setSavedViews(cur);
+          renderSavedViews();
+        });
+        box.appendChild(chip);
+      });
+    }
+
+    function applySavedView(v) {
+      document.getElementById('matrixSearch').value = v.search || '';
+      document.getElementById('matrixDomainFilter').value = v.domain || '';
+      stockFilter = v.stockFilter || 'all';
+      sortKey = v.sortKey || 'price';
+      sortAsc = v.sortAsc !== false;
+      document.querySelectorAll('#tab-matrix .fpill').forEach(b => {
+        b.classList.toggle('active', (b.getAttribute('onclick') || '').includes("'" + stockFilter + "'"));
+      });
+      renderMatrix();
+      toast((lang === 'zh' ? '已应用视图：' : 'Applied view: ') + v.name, 'ok');
+    }
+
+    function escHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function openSaveViewForm() {
+      const search = (document.getElementById('matrixSearch').value || '').trim();
+      const domain = document.getElementById('matrixDomainFilter').value || '';
+      const autoName = [domain || (stockFilter === 'all' ? 'All SKUs' : stockFilter), search].filter(Boolean).join(' · ');
+      const inp = document.getElementById('svNameInput');
+      inp.value = autoName;
+      document.getElementById('svOpenBtn').classList.add('hidden');
+      inp.classList.remove('hidden');
+      document.getElementById('svConfirmBtn').classList.remove('hidden');
+      document.getElementById('svCancelBtn').classList.remove('hidden');
+      inp.focus();
+      inp.select();
+    }
+
+    function closeSaveViewForm() {
+      document.getElementById('svOpenBtn').classList.remove('hidden');
+      document.getElementById('svNameInput').classList.add('hidden');
+      document.getElementById('svConfirmBtn').classList.add('hidden');
+      document.getElementById('svCancelBtn').classList.add('hidden');
+    }
+
+    function confirmSaveView() {
+      const name = (document.getElementById('svNameInput').value || '').trim();
+      if (!name) { closeSaveViewForm(); return; }
+      const search = (document.getElementById('matrixSearch').value || '').trim();
+      const domain = document.getElementById('matrixDomainFilter').value || '';
+      const views = _getSavedViews();
+      views.push({ id: 'sv_' + Date.now(), name, search, domain, stockFilter, sortKey, sortAsc });
+      _setSavedViews(views);
+      renderSavedViews();
+      closeSaveViewForm();
+      toast((lang === 'zh' ? '已保存视图：' : 'Saved view: ') + name, 'ok');
+    }
+
+    async function init() {
+      applyLang();
+      setupDragAndDrop();
+      initOnboardingAndViews();
+      const [wsRes, schedRes] = await Promise.all([
+        fetch('/api/workspaces').then(r => r.json()),
+        fetch('/api/scheduler/status').then(r => r.json()).catch(() => ({running: false, currently_due: 0}))
+      ]);
+      document.getElementById('schedBadge').textContent = `Scheduler: ${schedRes.running ? 'active' : 'standby'} (${schedRes.currently_due || 0} due)`;
+
+      const sel = document.getElementById('wsSelect');
+      sel.innerHTML = '';
+      if (!wsRes.length) {
+        document.getElementById('emptyHero').classList.remove('hidden');
+        sel.innerHTML = '<option value="">No workspace yet</option>';
+        return;
+      }
+      document.getElementById('emptyHero').classList.add('hidden');
+      wsRes.forEach(w => {
+        const opt = document.createElement('option');
+        opt.value = w.id;
+        opt.textContent = `${w.name} (${w.default_currency})`;
+        sel.appendChild(opt);
+      });
+      currentWs = wsRes[0].id;
+      await loadWorkspaceData();
+    }
+
+    async function seedDemoFromUi() {
+      const res = await fetch('/api/demo/seed', { method: 'POST' }).then(r => r.json());
+      toast(`Demo ready: ${res.monitors_seeded} SKUs & ${res.events_seeded} events loaded.`, 'success');
+      await init();
+    }
+
+    async function loadWorkspaceData() {
+      currentWs = document.getElementById('wsSelect').value;
+      if (!currentWs) return;
+      const [comp, evts, qual, matches, recs] = await Promise.all([
+        fetch(`/api/workspaces/${currentWs}/comparison`).then(r => r.json()),
+        fetch(`/api/workspaces/${currentWs}/events`).then(r => r.json()),
+        fetch(`/api/workspaces/${currentWs}/quality`).then(r => r.json()),
+        fetch(`/api/workspaces/${currentWs}/matches`).then(r => r.json()),
+        fetch(`/api/workspaces/${currentWs}/strategy/recommendations`).then(r => r.json()).catch(() => []),
+      ]);
+      allComp = comp;
+      allEvents = evts;
+
+      document.getElementById('kpiSkus').textContent = comp.length;
+      document.getElementById('kpiEvents').textContent = evts.length;
+      document.getElementById('kpiRate').textContent = `${(qual.field_extraction_success_rate * 100).toFixed(1)}%`;
+      document.getElementById('kpiUseful').textContent = qual.useful_change_events;
+
+      // Populate store filter dropdown
+      const domSel = document.getElementById('matrixDomainFilter');
+      const prevDom = domSel.value;
+      const domains = [...new Set(comp.map(c => c.site_domain))];
+      domSel.innerHTML = '<option value="">All Stores</option>' + domains.map(d => `<option value="${d}">${d}</option>`).join('');
+      domSel.value = prevDom;
+
+      renderMatrix();
+      renderEvents();
+
+      document.getElementById('marginBody').innerHTML = recs.length ? recs.map(r => `
+        <tr>
+          <td><span class="badge ${r.recommended_action === 'capture_oos_demand' ? 'ok' : (r.breaches_margin_floor ? 'oos' : 'drop')}">${r.recommended_action}</span></td>
+          <td>${r.currency} ${r.own_price.toFixed(2)} vs ${r.competitor_effective_price != null ? r.competitor_effective_price.toFixed(2) : '-'}</td>
+          <td>${r.current_margin_pct.toFixed(1)}%</td>
+          <td><strong>${r.currency} ${r.floor_price.toFixed(2)}</strong></td>
+          <td>${r.currency} ${r.max_safe_voucher.toFixed(2)}</td>
+          <td>${r.rationale}</td>
+        </tr>`).join('') : '<tr><td colspan="6">Click any SKU in Price Matrix to set COGS & margin floor.</td></tr>';
+
+      document.getElementById('matchesBody').innerHTML = matches.length ? matches.map(m => `
+        <tr>
+          <td><code>${m.left_product_id}</code></td>
+          <td><code>${m.right_product_id}</code></td>
+          <td><span class="badge info">${m.match_level}</span></td>
+          <td>${(m.score * 100).toFixed(0)}%</td>
+          <td>${m.reason}</td>
+          <td>${m.review_status}</td>
+          <td>
+            <button class="secondary" onclick="reviewMatch('${m.id}', 'confirmed')">Confirm</button>
+            <button class="secondary" onclick="reviewMatch('${m.id}', 'excluded')">Exclude</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="7">No match candidates yet.</td></tr>';
+    }
+
+    function setStockFilter(val, btn) {
+      stockFilter = val;
+      btn.parentElement.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMatrix();
+    }
+
+    function setEventFilter(val, btn) {
+      eventFilter = val;
+      btn.parentElement.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderEvents();
+    }
+
+    function sortMatrix(key) {
+      if (sortKey === key) sortAsc = !sortAsc;
+      else { sortKey = key; sortAsc = true; }
+      renderMatrix();
+    }
+
+    function renderMatrix() {
+      const q = (document.getElementById('matrixSearch').value || '').toLowerCase();
+      const dom = document.getElementById('matrixDomainFilter').value;
+      let rows = allComp.filter(c => {
+        if (dom && c.site_domain !== dom) return false;
+        if (stockFilter === 'own' && !c.is_own_store) return false;
+        if (stockFilter === 'in_stock' && c.availability !== 'in_stock') return false;
+        if (stockFilter === 'out_of_stock' && c.availability !== 'out_of_stock') return false;
+        if (stockFilter === 'promo' && (!c.promotion_text || c.promotion_text.trim() === '' || c.promotion_text === '-')) return false;
+        if (stockFilter === 'shipping_added' && !(c.effective_landed_price != null && c.price != null && c.effective_landed_price > c.price)) return false;
+        if (q && !(`${c.title || ''} ${c.site_domain || ''} ${c.sku || ''}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      rows.sort((a, b) => {
+        const av = a[sortKey] ?? '';
+        const bv = b[sortKey] ?? '';
+        if (typeof av === 'number' && typeof bv === 'number') return sortAsc ? av - bv : bv - av;
+        return sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+      });
+      document.getElementById('matrixBody').innerHTML = rows.length ? rows.map(c => `
+        <tr class="clickable" onclick="openDrawer('${c.monitor_id}')">
+          <td><strong>${escHtml(c.title || c.source_url)}</strong>${c.is_own_store ? ' <span class="badge info">Own</span>' : ''}</td>
+          <td>${escHtml(c.site_domain)}</td>
+          <td><strong>${c.price != null ? `${c.currency || ''} ${c.price.toFixed(2)}` : 'N/A'}</strong></td>
+          <td>${c.effective_landed_price != null ? `<strong>${c.currency || ''} ${c.effective_landed_price.toFixed(2)}</strong>` : '-'}</td>
+          <td><span class="badge ${c.availability === 'out_of_stock' ? 'oos' : 'ok'}">${c.availability}</span></td>
+          <td>${escHtml(c.promotion_text || '-')}<br/><small style="color:#5c6b73">${escHtml(c.shipping_text || '')}</small></td>
+          <td>${(c.confidence * 100).toFixed(0)}%</td>
+        </tr>`).join('') : '<tr><td colspan="7">No matching SKUs.</td></tr>';
+    }
+
+    function renderEvents() {
+      const rows = allEvents.filter(e => eventFilter === 'all' || e.event_type === eventFilter);
+      document.getElementById('eventsBody').innerHTML = rows.length ? rows.map(e => `
+        <tr>
+          <td>${e.detected_at}</td>
+          <td><span class="badge ${e.event_type === 'price_drop' ? 'drop' : (e.event_type === 'stock_out' ? 'oos' : 'info')}">${e.event_type}</span></td>
+          <td>${escHtml(e.product_title || e.site_domain)}</td>
+          <td>${escHtml(e.business_summary)}</td>
+          <td><a href="${e.source_url}" target="_blank">Source</a></td>
+          <td>
+            <button class="secondary" onclick="rateEvent('${e.id}', true)">Useful</button>
+            <button class="secondary" onclick="rateEvent('${e.id}', false)">False</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="6">No matching change events.</td></tr>';
+    }
+
+    // ---------- Slide-Over Drawer with Inline SVG Price Trend ----------
+    async function openDrawer(monitorId) {
+      const item = allComp.find(c => c.monitor_id === monitorId);
+      if (!item) return;
+      activeDrawerMonitor = item;
+      document.getElementById('drawerTitle').textContent = item.title || item.site_domain;
+      document.getElementById('drawerMeta').innerHTML = `
+        <div><strong>Store:</strong> ${escHtml(item.site_domain)} | <a href="${escHtml(item.source_url)}" target="_blank" rel="noopener noreferrer">Open Page ↗</a></div>
+        <div><strong>List:</strong> ${item.currency || ''} ${item.price != null ? item.price.toFixed(2) : 'N/A'} · <strong>Landed:</strong> ${item.effective_landed_price != null ? item.effective_landed_price.toFixed(2) : '-'}</div>
+      `;
+      const hist = await fetch(`/api/workspaces/${currentWs}/monitors/${monitorId}/history`).then(r => r.json());
+      document.getElementById('drawerChart').innerHTML = buildInlineSvgChart(hist);
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+    }
+
+    function buildInlineSvgChart(hist) {
+      const pts = hist.filter(h => h.price != null);
+      if (pts.length < 2) return '<div style="font-size:12px;color:var(--muted);padding:12px;background:var(--surface-alt);border-radius:8px;">Need at least 2 historical snapshots to render price trend curve.</div>';
+      const prices = pts.map(p => +p.price);
+      const lo = Math.min(...prices), hi = Math.max(...prices), span = Math.max(hi - lo, 1);
+      const w = 400, h = 150, px = 32, py = 20, iw = w - px * 2, ih = h - py * 2;
+      const coords = pts.map((p, i) => [px + (iw * i / (pts.length - 1)), py + ih - ((+p.price - lo) / span) * ih, p]);
+      const poly = coords.map(c => `${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+      const dots = coords.map(c => `<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3.5" fill="#c75d24"/><text x="${c[0].toFixed(1)}" y="${(c[1]-8).toFixed(1)}" text-anchor="middle" font-size="9" fill="#172126">${(+c[2].price).toFixed(1)}</text><text x="${c[0].toFixed(1)}" y="${h-4}" text-anchor="middle" font-size="8" fill="#5c6b73">${String(c[2].collected_at).slice(5,10)}</text>`).join('');
+      return `<div style="background:var(--surface-alt);padding:10px;border-radius:8px;"><div style="font-size:11px;font-weight:600;color:var(--teal);margin-bottom:4px;">Price History Trend</div><svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}"><polyline fill="none" stroke="#134652" stroke-width="2.5" points="${poly}"/>${dots}</svg></div>`;
+    }
+
+    function closeDrawer() { document.getElementById('drawerBackdrop').classList.add('hidden'); }
+
+    async function saveDrawerEconomics() {
+      if (!activeDrawerMonitor || !currentWs) return;
+      await fetch(`/api/monitors/${activeDrawerMonitor.monitor_id}/economics`, {
+        method: 'PUT', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          workspace_id: currentWs,
+          cogs: +document.getElementById('drCogs').value,
+          platform_fee_pct: +document.getElementById('drFee').value,
+          fulfillment_cost: +document.getElementById('drFulfill').value,
+          min_margin_pct: +document.getElementById('drFloor').value,
+          currency: activeDrawerMonitor.currency || 'USD'
+        })
+      });
+      toast('Unit economics saved & Margin Defense updated.', 'success');
+      await loadWorkspaceData();
+    }
+
+    async function runDrawerMonitorNow(useBrowser = false) {
+      if (!activeDrawerMonitor) return;
+      toast(useBrowser ? (lang === 'zh' ? '正在使用浏览器模式抓取…' : 'Running Playwright browser fetch...') : (lang === 'zh' ? '正在执行 HTTP 抓取…' : 'Running HTTP fetch...'));
+      const qs = useBrowser ? '?use_browser=true' : '';
+      const res = await fetch(`/api/monitors/${activeDrawerMonitor.monitor_id}/run${qs}`, { method: 'POST' }).then(r => r.json());
+      if (res.run_status === 'success') {
+        toast((lang === 'zh' ? '抓取成功' : 'Fetch succeeded') + (useBrowser ? ' (Browser)' : ''), 'ok');
+      } else if (res.run_status === 'restricted') {
+        toast(lang === 'zh' ? '目标站触发反爬限制（403/429/验证码），可尝试右侧 Browser Mode 或遵守合规停止' : 'Restricted (403/429/CAPTCHA). Try "Browser Mode (JS)" or respect site limits.', 'err');
+      } else {
+        toast(`Run status: ${res.run_status}` + (res.error_reason ? ` (${res.error_reason})` : ''), 'err');
+      }
+      await loadWorkspace(currentWs);
+    }
+
+    async function deleteDrawerMonitor() {
+      if (!activeDrawerMonitor) return;
+      await fetch(`/api/monitors/${activeDrawerMonitor.monitor_id}`, { method: 'DELETE' });
+      toast('Monitor deleted.', 'info');
+      closeDrawer();
+      await loadWorkspaceData();
+    }
+
+    // ---------- Drag & Drop (Bulk URL CSV/TXT + HTML File + Field Chips) ----------
+    function setupDragAndDrop() {
+      const urlDz = document.getElementById('urlDropzone');
+      urlDz.ondragover = e => { e.preventDefault(); urlDz.classList.add('dragover'); };
+      urlDz.ondragleave = () => urlDz.classList.remove('dragover');
+      urlDz.ondrop = async e => {
+        e.preventDefault();
+        urlDz.classList.remove('dragover');
+        if (!currentWs) return toast('Create or load a workspace first.', 'error');
+        const file = e.dataTransfer.files[0];
+        if (!file) return;
+        const text = await file.text();
+        const urls = [...new Set((text.match(/https?:\/\/[^\s,"']+/g) || []))];
+        if (!urls.length) return toast('No valid http(s) URLs found in dropped file.', 'error');
+        const res = await fetch(`/api/workspaces/${currentWs}/monitors/bulk`, {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ urls })
+        }).then(r => r.json());
+        toast(`Bulk imported ${res.created_count} monitor(s) from ${file.name}.`, 'success');
+        await loadWorkspaceData();
+      };
+
+      const htmlDz = document.getElementById('htmlDropzone');
+      htmlDz.ondragover = e => { e.preventDefault(); htmlDz.classList.add('dragover'); };
+      htmlDz.ondragleave = () => htmlDz.classList.remove('dragover');
+      htmlDz.ondrop = async e => {
+        e.preventDefault();
+        htmlDz.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (!file) return;
+        document.getElementById('adHtml').value = await file.text();
+        renderPickerPreview();
+        toast(`Loaded ${file.name} into Visual Adapter Studio.`, 'success');
+      };
+
+      document.querySelectorAll('.field-chip').forEach(chip => {
+        chip.ondragstart = e => {
+          activePickField = chip.dataset.field;
+          e.dataTransfer.setData('text/plain', chip.dataset.field);
+        };
+        chip.onclick = () => {
+          activePickField = chip.dataset.field;
+          toast(`Click an element in preview to bind "${activePickField}"`, 'info');
+        };
+      });
+    }
+
+    function sanitizeHtmlForPicker(rawHtml) {
+      const doc = new DOMParser().parseFromString(rawHtml || '', 'text/html');
+      doc.querySelectorAll('script, iframe, object, embed, link, style').forEach(n => n.remove());
+      doc.querySelectorAll('*').forEach(el => {
+        Array.from(el.attributes).forEach(attr => {
+          if (attr.name.toLowerCase().startsWith('on') || (attr.value || '').toLowerCase().includes('javascript:')) {
+            el.removeAttribute(attr.name);
+          }
+        });
+      });
+      return doc.body.innerHTML;
+    }
+
+    function _selectorForEl(el) {
+      const tag = el.tagName.toLowerCase();
+      const cls = (el.className && typeof el.className === 'string')
+        ? '.' + el.className.trim().split(/\s+/).filter(c => c !== 'drop-target-hover').join('.')
+        : '';
+      return el.id ? '#' + el.id : (cls && cls !== '.' ? tag + cls : tag);
+    }
+
+    function renderPickerPreview() {
+      const box = document.getElementById('pickerPreview');
+      box.innerHTML = sanitizeHtmlForPicker(document.getElementById('adHtml').value);
+      box.onclick = ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        if (ev.target === box) return;
+        const sel = _selectorForEl(ev.target);
+        document.getElementById('sel_' + activePickField).value = sel;
+        toast(`Bound ${activePickField} -> ${sel}`, 'success');
+      };
+      box.ondragover = ev => {
+        ev.preventDefault();
+        if (ev.target !== box) ev.target.classList.add('drop-target-hover');
+      };
+      box.ondragleave = ev => { if (ev.target !== box) ev.target.classList.remove('drop-target-hover'); };
+      box.ondrop = ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        if (ev.target === box) return;
+        ev.target.classList.remove('drop-target-hover');
+        const field = ev.dataTransfer.getData('text/plain') || activePickField;
+        const sel = _selectorForEl(ev.target);
+        document.getElementById('sel_' + field).value = sel;
+        toast(`Dropped ${field} -> ${sel}`, 'success');
+      };
+    }
+
+    async function autoDetectSelectors() {
+      const html = document.getElementById('adHtml').value;
+      if (!html.trim()) return toast('Paste or drop product HTML first.', 'error');
+      const res = await fetch('/api/adapters/auto-detect', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ site_domain: document.getElementById('adDomain').value.trim(), html })
+      }).then(r => r.json());
+      Object.entries(res.selectors || {}).forEach(([k, v]) => {
+        const inp = document.getElementById('sel_' + k);
+        if (inp) inp.value = v;
+      });
+      renderPickerPreview();
+      toast(`Auto-detected ${Object.keys(res.selectors || {}).length} selectors.`, 'success');
+    }
+
+    // ---------- Ctrl+K Global Command Palette ----------
+    const COMMANDS = [
+      { label: 'Tab: Price & Landed Matrix / 比价与实付价矩阵', run: () => switchTab('matrix') },
+      { label: 'Tab: Margin Defense / 毛利防御决策', run: () => switchTab('margin') },
+      { label: 'Tab: Change Feed / 异动证据流', run: () => switchTab('events') },
+      { label: 'Tab: Product Matching / 跨站匹配队列', run: () => switchTab('matches') },
+      { label: 'Tab: Catalog Discovery / 类目新品发现', run: () => switchTab('catalog') },
+      { label: 'Tab: Visual Adapter Studio / 可视化适配器工坊', run: () => switchTab('studio') },
+      { label: 'Tab: Calculators / 实付价计算器', run: () => switchTab('tools') },
+      { label: 'Action: Load 14-Day US Demo / 一键加载美国演示数据', run: () => seedDemoFromUi() },
+      { label: 'Action: Export CSV / 导出比价表格', run: () => exportCsv() },
+      { label: 'Action: Open Print/PDF Weekly Report / 打开周报', run: () => openWeeklyReport() },
+      { label: 'Action: Toggle Language (EN / 华语)', run: () => toggleLang() },
+    ];
+
+    function openCmdPalette() {
+      document.getElementById('cmdBackdrop').classList.remove('hidden');
+      const inp = document.getElementById('cmdInput');
+      inp.value = '';
+      renderCmdList();
+      inp.focus();
+    }
+
+    function closeCmdPalette() { document.getElementById('cmdBackdrop').classList.add('hidden'); }
+
+    function renderCmdList() {
+      const q = (document.getElementById('cmdInput').value || '').toLowerCase();
+      const skuItems = allComp.map(c => ({
+        label: `SKU: ${c.title || c.source_url} (${c.site_domain})`,
+        run: () => { switchTab('matrix'); openDrawer(c.monitor_id); }
+      }));
+      const items = [...COMMANDS, ...skuItems].filter(i => !q || i.label.toLowerCase().includes(q));
+      const box = document.getElementById('cmdList');
+      box.innerHTML = '';
+      items.slice(0, 14).forEach(it => {
+        const div = document.createElement('div');
+        div.className = 'cmd-item';
+        div.textContent = it.label;
+        div.onclick = () => { closeCmdPalette(); it.run(); };
+        box.appendChild(div);
+      });
+    }
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCmdPalette();
+      } else if (e.key === 'Escape') {
+        closeCmdPalette();
+        closeDrawer();
+      }
+    });
+
+    // ---------- Standard Actions ----------
+    async function triggerSchedulerTick() {
+      const res = await fetch('/api/scheduler/tick', { method: 'POST' }).then(r => r.json());
+      toast(`Scheduler checked ${res.ran_count}/${res.due_count} due monitors.`, 'success');
+      await init();
+    }
+
+    async function addMonitor() {
+      const url = document.getElementById('newMonitorUrl').value.trim();
+      if (!url || !currentWs) return;
+      await fetch(`/api/workspaces/${currentWs}/monitors`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ url })
+      });
+      document.getElementById('newMonitorUrl').value = '';
+      toast('Monitor added.', 'success');
+      await loadWorkspaceData();
+    }
+
+    async function rateEvent(id, useful) {
+      await fetch(`/api/events/${id}/feedback`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ useful })
+      });
+      toast(useful ? 'Marked as useful signal.' : 'Marked as false positive.', 'info');
+      await loadWorkspaceData();
+    }
+
+    async function runMatching() {
+      if (!currentWs) return;
+      await fetch(`/api/workspaces/${currentWs}/matches/run`, { method: 'POST' });
+      toast('O(N) cross-site matching completed.', 'success');
+      await loadWorkspaceData();
+    }
+
+    async function reviewMatch(id, status) {
+      await fetch(`/api/matches/${id}/review`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ status })
+      });
+      toast(`Match ${status}.`, 'success');
+      await loadWorkspaceData();
+    }
+
+    async function runNlQuery() {
+      if (!currentWs) return;
+      const q = document.getElementById('nlInput').value.trim();
+      if (!q) return;
+      const res = await fetch(`/api/workspaces/${currentWs}/query`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ question: q })
+      }).then(r => r.json());
+      document.getElementById('nlOutput').innerHTML = `<pre>${JSON.stringify(res, null, 2)}</pre>`;
+    }
+
+    async function runCatalogDiscovery() {
+      if (!currentWs) return;
+      const res = await fetch(`/api/workspaces/${currentWs}/catalog/discover`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          catalog_url: document.getElementById('catUrl').value.trim(),
+          html: document.getElementById('catHtml').value,
+          auto_enroll: document.getElementById('catAutoEnroll').checked
+        })
+      }).then(r => r.json());
+      document.getElementById('catOutput').textContent = JSON.stringify(res, null, 2);
+      toast(`Catalog scan found ${res.total_found} items (${res.added_count} new).`, 'success');
+      await loadWorkspaceData();
+    }
+
+    function _collectAdapterPayload() {
+      const selectors = {};
+      ['title','price','original_price','availability','promotion_text'].forEach(k => {
+        const v = document.getElementById('sel_' + k).value.trim();
+        if (v) selectors[k] = v;
+      });
+      return {
+        name: document.getElementById('adName').value.trim(),
+        domains: [document.getElementById('adDomain').value.trim()],
+        currency_hint: document.getElementById('adCurrency').value,
+        selectors,
+        sample_url: 'https://' + document.getElementById('adDomain').value.trim() + '/products/sample',
+        sample_html: document.getElementById('adHtml').value
+      };
+    }
+
+    async function previewYamlAdapter() {
+      const res = await fetch('/api/adapters/preview-yaml', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(_collectAdapterPayload())
+      }).then(r => r.json());
+      document.getElementById('adOutput').textContent = JSON.stringify(res, null, 2);
+    }
+
+    async function saveYamlAdapter() {
+      const res = await fetch('/api/adapters/save-yaml', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(_collectAdapterPayload())
+      }).then(r => r.json());
+      document.getElementById('adOutput').textContent = JSON.stringify(res, null, 2);
+      toast(`Saved YAML adapter to ${res.path}`, 'success');
+    }
+
+    async function runMarginSim() {
+      const res = await fetch('/api/strategy/margin-defense', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          own_price: +document.getElementById('mdOwn').value,
+          cogs: +document.getElementById('mdCogs').value,
+          fulfillment_cost: +document.getElementById('mdShip').value,
+          min_margin_pct: +document.getElementById('mdFloor').value,
+          competitor_price: +document.getElementById('mdComp').value,
+          competitor_availability: document.getElementById('mdAvail').value,
+          currency: 'USD'
+        })
+      }).then(r => r.json());
+      document.getElementById('mdSimOut').textContent = JSON.stringify(res, null, 2);
+    }
+
+    async function runLandedCalc() {
+      const res = await fetch('/api/tools/landed-price', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          price: +document.getElementById('lpPrice').value,
+          currency: 'USD',
+          promotion_text: document.getElementById('lpPromo').value,
+          shipping_text: document.getElementById('lpShip').value
+        })
+      }).then(r => r.json());
+      document.getElementById('lpResult').textContent = JSON.stringify(res, null, 2);
+    }
+
+    async function runPriceCalc() {
+      const res = await fetch('/api/tools/price-change', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ old_price: +document.getElementById('calcOld').value, new_price: +document.getElementById('calcNew').value, currency: 'USD' })
+      }).then(r => r.json());
+      document.getElementById('calcResult').textContent = JSON.stringify(res, null, 2);
+    }
+
+    function exportCsv() { if (currentWs) window.open(`/api/workspaces/${currentWs}/export.csv`, '_blank'); }
+    function openWeeklyReport() { if (currentWs) window.open(`/api/workspaces/${currentWs}/report?fmt=html`, '_blank'); }
+
+    init();
+  </script>
+</body>
+</html>

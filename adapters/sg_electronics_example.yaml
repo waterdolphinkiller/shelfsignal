@@ -1,0 +1,17 @@
+name: sg_electronics_example
+version: "1.0.0"
+priority: 12
+domains:
+  - soundwave.sg
+currency_hint: SGD
+capabilities:
+  - product_detail
+selectors:
+  title: "h1.sw-title"
+  price: ".sw-price"
+  original_price: ".sw-compare"
+  availability: ".sw-stock"
+  shipping_text: ".sw-shipping"
+availability_map:
+  "sold out": "out_of_stock"
+  "in stock sg": "in_stock"

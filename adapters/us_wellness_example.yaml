@@ -1,0 +1,17 @@
+name: us_wellness_example
+version: "1.0.0"
+priority: 12
+domains:
+  - purebotanics.example
+currency_hint: USD
+capabilities:
+  - product_detail
+selectors:
+  title: "h1.pdp-heading"
+  price: ".pdp-price"
+  original_price: ".pdp-was-price"
+  availability: ".pdp-stock"
+  promotion_text: ".pdp-offer"
+availability_map:
+  "out of stock": "out_of_stock"
+  "ready to ship": "in_stock"

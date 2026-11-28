@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShelfSignal MCP Server — 9 E-Commerce Intelligence Tools for Claude Code &amp; Cursor</title>
+  <meta name="description" content="Connect Claude Code or Cursor directly to ShelfSignal's 9-tool stdio MCP Server for competitor price extraction, SKU matching, landed price math, and COGS margin defense." />
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "Connect ShelfSignal MCP Server to Claude Code or Cursor",
+    "step": [
+      {"@type": "HowToStep", "text": "Install ShelfSignal via pip install -e ."},
+      {"@type": "HowToStep", "text": "Add shelfsignal-mcp to your .mcp.json or claude_desktop_config.json."},
+      {"@type": "HowToStep", "text": "Call any of the 9 JSON-RPC 2.0 tools directly from your AI coding or operations agent."}
+    ]
+  }
+  </script>
+  <link rel="canonical" href="https://shelfsignal.github.io/shelfsignal/mcp-server/" />
+  <meta property="og:url" content="https://shelfsignal.github.io/shelfsignal/mcp-server/" />
+  <meta property="og:image" content="https://shelfsignal.github.io/shelfsignal/assets/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://shelfsignal.github.io/shelfsignal/assets/og-card.png" />
+  <!-- v1.2.1-schema-start -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://shelfsignal.github.io/shelfsignal/mcp-server/",
+      "url": "https://shelfsignal.github.io/shelfsignal/mcp-server/",
+      "name": "ShelfSignal 9-Tool MCP Server Reference",
+      "isPartOf": {
+        "@id": "https://shelfsignal.github.io/shelfsignal/#website"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "ShelfSignal",
+          "item": "https://shelfsignal.github.io/shelfsignal/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ShelfSignal 9-Tool MCP Server Reference",
+          "item": "https://shelfsignal.github.io/shelfsignal/mcp-server/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <!-- v1.2.1-schema-end -->
+</head>
+<body>
+  <nav class="top">
+    <div class="nav-inner">
+      <a class="logo" href="../index.html">ShelfSignal <span>MCP</span></a>
+      <div class="nav-links">
+        <a href="../guides/us-landed-price-monitoring/index.html" data-en="Guides" data-zh="深度指南">Guides</a>
+        <a href="../index.html" data-en="Home" data-zh="首页">Home</a>
+        <a href="../tools/margin-defense/index.html" data-en="Margin Calculator" data-zh="毛利计算器">Margin Calculator</a>
+        <a href="../tools/landed-price/index.html" data-en="Landed Price Tool" data-zh="实付价工具">Landed Price Tool</a>
+        <button class="lang-btn" id="siteLangBtn" onclick="toggleSiteLang()">华语</button>
+      </div>
+    </div>
+  </nav>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow" data-en="Native JSON-RPC 2.0 · Zero API Tax" data-zh="原生 JSON-RPC 2.0 · 零调用税">Native JSON-RPC 2.0 · Zero API Tax</div>
+      <h1 data-en="Give Claude Code &amp; Cursor Real Competitive Pricing Sensors" data-zh="为 Claude Code 与 Cursor 接入实时电商价格与毛利传感层">Give Claude Code &amp; Cursor Real Competitive Pricing Sensors</h1>
+      <p class="lead" data-en="Drop ShelfSignal into your MCP config to let AI agents fetch product JSON, diff snapshots, verify SKU matches, calculate US landed prices, and evaluate deterministic margin defense—with compact, token-efficient payloads." data-zh="只需几行配置，AI Agent 就能直接调用 ShelfSignal 抓取商品结构化数据、对比异动、核验同款规格、计算实付价并输出基于 COGS 的确定性毛利防御建议。">Drop ShelfSignal into your MCP config to let AI agents fetch product JSON, diff snapshots, verify SKU matches, calculate US landed prices, and evaluate deterministic margin defense—with compact, token-efficient payloads.</p>
+    </section>
+
+    <h2>Quick Setup (<code class="inline-code">.mcp.json</code>)</h2>
+    <pre><code>{
+  "mcpServers": {
+    "shelfsignal": {
+      "command": "python",
+      "args": ["-m", "shelfsignal", "mcp"]
+    }
+  }
+}</code></pre>
+
+    <h2>All 9 Included MCP Tools</h2>
+    <table>
+      <thead><tr><th>Tool Name</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code class="inline-code">shelfsignal_fetch_product</code></td><td>Extract standardized product JSON from a public URL or HTML file</td></tr>
+        <tr><td><code class="inline-code">shelfsignal_diff_products</code></td><td>Detect verified price, stock, variant, promo, and currency changes</td></tr>
+        <tr><td><code class="inline-code">shelfsignal_match_products</code></td><td>Spec-aware cross-site SKU matching with size/pack conflict guard</td></tr>
+        <tr><td><code class="inline-code">shelfsignal_landed_price</code></td><td>Compute US &amp; international effective checkout landed price</td></tr>
+        <tr><td><code class="inline-code">shelfsignal_margin_defense</code></td><td>Deterministic net profit, floor price, max voucher &amp; recommended action</td></tr>
+        <tr><td><code class="inline-code">shelfsignal_discover_catalog</code></td><td>Scan collection/category pages for newly launched or delisted SKUs</td></tr>
+        <tr><td><code class="inline-code">shelfsignal_query_changes</code></td><td>English &amp; Chinese natural language query against SQLite workspace</td></tr>
+        <tr><td><code class="inline-code">shelfsignal_workspace_summary</code></td><td>Evidence-grounded change summary + data quality metrics (~1 KB payload)</td></tr>
+        <tr><td><code class="inline-code">shelfsignal_list_adapters</code></td><td>List built-in and declarative YAML site adapters</td></tr>
+      </tbody>
+    </table>
+  </main>
+  <footer>ShelfSignal · MIT License · <a href="../llms.txt">llms.txt</a>
+    <a href="../llms-full.txt">llms-full.txt</a></footer>
+  <script src="../assets/i18n.js"></script>
+</body>
+</html>

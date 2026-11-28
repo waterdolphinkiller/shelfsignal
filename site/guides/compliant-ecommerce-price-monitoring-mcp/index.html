@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compliant E-Commerce Price Monitoring & Claude Code / Cursor MCP Guide — ShelfSignal</title>
+  <meta name="description" content="Automate daily competitive shelf audits responsibly with RFC 9309 robots.txt, adaptive 429/403 circuit breakers, optional Playwright rendering for Shopify Plus, and 9 native MCP tools." />
+  <meta property="og:title" content="Compliant E-Commerce Price Monitoring & Claude Code / Cursor MCP Guide — ShelfSignal" />
+  <meta property="og:description" content="Automate daily competitive shelf audits responsibly with RFC 9309 robots.txt, adaptive 429/403 circuit breakers, optional Playwright rendering for Shopify Plus, and 9 native MCP tools." />
+  <meta property="og:type" content="article" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Compliant Price Monitoring Meets Claude Code &amp; Cursor MCP.",
+    "description": "Automate daily competitive shelf audits responsibly with RFC 9309 robots.txt, adaptive 429/403 circuit breakers, optional Playwright rendering for Shopify Plus, and 9 native MCP tools.",
+    "datePublished": "2026-11-28",
+    "dateModified": "2026-11-28",
+    "author": {"@type": "Organization", "name": "ShelfSignal"},
+    "publisher": {"@type": "Organization", "name": "ShelfSignal"},
+    "mainEntityOfPage": "https://shelfsignal.github.io/shelfsignal/guides/compliant-ecommerce-price-monitoring-mcp/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does ShelfSignal stay compliant when monitoring public e-commerce pages?",
+        "acceptedAnswer": {"@type": "Answer", "text": "ShelfSignal restricts collection to public product and catalog URLs, enforces RFC 9309 robots.txt with single-flight caching, blocks localhost/private-IP SSRF and /login or /checkout paths, and automatically backs off on HTTP 401/403/429/451 or CAPTCHA challenges without any bypass modules."}
+      }
+    ]
+  }
+  </script>
+  <link rel="canonical" href="https://shelfsignal.github.io/shelfsignal/guides/compliant-ecommerce-price-monitoring-mcp/" />
+  <meta property="og:url" content="https://shelfsignal.github.io/shelfsignal/guides/compliant-ecommerce-price-monitoring-mcp/" />
+  <meta property="og:image" content="https://shelfsignal.github.io/shelfsignal/assets/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://shelfsignal.github.io/shelfsignal/assets/og-card.png" />
+  <!-- v1.2.1-schema-start -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://shelfsignal.github.io/shelfsignal/guides/compliant-ecommerce-price-monitoring-mcp/",
+      "url": "https://shelfsignal.github.io/shelfsignal/guides/compliant-ecommerce-price-monitoring-mcp/",
+      "name": "Compliant Monitoring & Claude Code / Cursor MCP Guide",
+      "isPartOf": {
+        "@id": "https://shelfsignal.github.io/shelfsignal/#website"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "ShelfSignal",
+          "item": "https://shelfsignal.github.io/shelfsignal/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://shelfsignal.github.io/shelfsignal/guides/us-landed-price-monitoring/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Compliant Monitoring & Claude Code / Cursor MCP Guide",
+          "item": "https://shelfsignal.github.io/shelfsignal/guides/compliant-ecommerce-price-monitoring-mcp/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <!-- v1.2.1-schema-end -->
+</head>
+<body>
+  <nav class="top">
+    <div class="nav-inner">
+      <a class="logo" href="../../index.html">ShelfSignal <span>v1.3.0 MIT</span></a>
+      <div class="nav-links">
+        <a href="../../guides/us-landed-price-monitoring/index.html" data-en="Guides" data-zh="深度指南">Guides</a>
+        <a href="../../compare/prisync-alternative/index.html" data-en="vs Prisync" data-zh="对比 Prisync">vs Prisync</a>
+        <a href="../../compare/changedetection-alternative/index.html" data-en="vs changedetection" data-zh="对比 changedetection">vs changedetection</a>
+        <a href="../../compare/firecrawl-alternative/index.html" data-en="vs Firecrawl" data-zh="对比 Firecrawl">vs Firecrawl</a>
+        <a href="../../tools/margin-defense/index.html" data-en="Margin Calculator" data-zh="毛利防御计算器">Margin Calculator</a>
+        <a href="../../tools/landed-price/index.html" data-en="Landed Price" data-zh="实付价工具">Landed Price</a>
+        <a href="../../mcp-server/index.html" data-en="MCP Server" data-zh="MCP 接入">MCP Server</a>
+        <button class="lang-btn" id="siteLangBtn" onclick="toggleSiteLang()">华语</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow" data-en="Field Guide 04 · Engineering & AI Agents" data-zh="实战指南 04 · 合规工程与 AI Agent 接入">Field Guide 04 · Engineering & AI Agents</div>
+      <h1 data-en="Compliant Price Monitoring Meets Claude Code &amp; Cursor MCP." data-zh="合规竞品监测，原生接入 Claude Code 与 Cursor MCP。">Compliant Price Monitoring Meets Claude Code &amp; Cursor MCP.</h1>
+      <p class="lead" data-en="Skip fragile headless-browser farms and $399/mo proxy bills. Combine HTTP-first JSON-LD extraction, RFC 9309 compliance, Playwright fallback, and 9 native MCP tools." data-zh="告别脆弱的无头浏览器集群与 $399/月代理账单。将 HTTP 优先解析、RFC 9309 合规熔断、Playwright 兜底与 9 个原生 MCP 工具融为一体。">Skip fragile headless-browser farms and $399/mo proxy bills. Combine HTTP-first JSON-LD extraction, RFC 9309 compliance, Playwright fallback, and 9 native MCP tools.</p>
+      <div class="story-box" data-en="You want your AI coding assistant to check whether Fellow's Stagg EKG Electric Kettle dropped in price, compute your safe voucher ceiling, and summarize the week's competitor moves—without getting IP-banned or burning 5 LLM credits per page. With ShelfSignal, HTTP-first parsing handles 232–486 pages/sec locally, `--browser` cleanly renders Cloudflare-fronted Shopify Plus pages when needed (verified live on Fellow's Stagg EKG at $159.96 USD, 20% off, confidence 0.956), and `python -m shelfsignal mcp` hands all 9 tools straight to Claude Code or Cursor." data-zh="如果你想让 AI 编程助手自动查看 Fellow Stagg EKG 手冲壶是否降价、算出你的安全发券上限并总结本周竞品异动——既不想被封 IP，也不想每页烧 5 个 LLM 积分——ShelfSignal 的 HTTP 优先引擎本地每秒解析 232–486 页，遇到 Cloudflare 保护的 Shopify Plus 站点可按需用 `--browser` 兜底（已在 Fellow 官网实测提取 $159.96 USD、8 折、置信度 0.956），并通过 `python -m shelfsignal mcp` 直接把 9 个工具交给 Claude Code 或 Cursor。">You want your AI coding assistant to check whether Fellow's Stagg EKG Electric Kettle dropped in price, compute your safe voucher ceiling, and summarize the week's competitor moves—without getting IP-banned or burning 5 LLM credits per page. With ShelfSignal, HTTP-first parsing handles 232–486 pages/sec locally, `--browser` cleanly renders Cloudflare-fronted Shopify Plus pages when needed (verified live on Fellow's Stagg EKG at $159.96 USD, 20% off, confidence 0.956), and `python -m shelfsignal mcp` hands all 9 tools straight to Claude Code or Cursor.</div>
+    </section>
+    <!-- v1.2.1-tldr-start -->
+    <aside class="tldr-box" aria-label="TL;DR Direct Answer">
+      <div class="tldr-label" data-en="TL;DR · Direct Answer" data-zh="核心结论 · 一句话总结">TL;DR · Direct Answer</div>
+      <div data-en="ShelfSignal monitors public product pages compliantly by enforcing RFC 9309 single-flight robots.txt caching, SSRF/auth-path blocking, and adaptive 429/403 circuit breakers—with optional Playwright rendering for Cloudflare-fronted Shopify Plus stores. Running python -m shelfsignal mcp exposes all 9 tools directly to Claude Code and Cursor." data-zh="ShelfSignal 通过 RFC 9309 单飞 robots.txt 缓存、私有地址与登录页拦截、429/403 自适应熔断实现合规采集，并支持按需用 Playwright 渲染 Shopify Plus 页面；运行 python -m shelfsignal mcp 即可将 9 个核心工具直接接入 Claude Code 与 Cursor。">ShelfSignal monitors public product pages compliantly by enforcing RFC 9309 single-flight robots.txt caching, SSRF/auth-path blocking, and adaptive 429/403 circuit breakers—with optional Playwright rendering for Cloudflare-fronted Shopify Plus stores. Running python -m shelfsignal mcp exposes all 9 tools directly to Claude Code and Cursor.</div>
+    </aside>
+    <!-- v1.2.1-tldr-end -->
+
+    <h2 data-en="Wire ShelfSignal Into Claude Code or Cursor" data-zh="30 秒接入 Claude Code 或 Cursor">Wire ShelfSignal Into Claude Code or Cursor</h2>
+    <pre><code>{
+  "mcpServers": {
+    "shelfsignal": {
+      "command": "python",
+      "args": ["-m", "shelfsignal", "mcp"]
+    }
+  }
+}</code></pre>
+
+    <h2 data-en="Built-In Compliance &amp; Reliability Guardrails" data-zh="内置合规与高可用护栏">Built-In Compliance &amp; Reliability Guardrails</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>Engineering Behavior</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>RFC 9309 robots.txt</strong></td>
+          <td>Single-flight async cache fetches each domain's <code class="inline-code">robots.txt</code> once under concurrency (verified: 10 fetches across 100 concurrent URLs / 10 domains).</td>
+        </tr>
+        <tr>
+          <td><strong>Adaptive Circuit Breaker</strong></td>
+          <td>Automatically backs off on HTTP <code class="inline-code">429</code>/<code class="inline-code">403</code> honoring <code class="inline-code">Retry-After</code> headers; zero CAPTCHA bypass code.</td>
+        </tr>
+        <tr>
+          <td><strong>SSRF &amp; Auth Path Guard</strong></td>
+          <td>Blocks private/loopback IPs and sensitive paths (<code class="inline-code">/login</code>, <code class="inline-code">/account</code>, <code class="inline-code">/checkout</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>Optional Playwright Fallback</strong></td>
+          <td>Explicit <code class="inline-code">--browser</code> flag uses <code class="inline-code">domcontentloaded</code> + image/media/font blocking + 1.5s settle for JS/Shopify Plus pages.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="cta-row">
+      <a class="btn" href="../../mcp-server/index.html" data-en="Inspect All 9 MCP Tools" data-zh="查看全部 9 个 MCP 工具文档">Inspect All 9 MCP Tools</a>
+      <a class="btn secondary" href="../../compare/firecrawl-alternative/index.html" data-en="Compare vs Firecrawl /monitor" data-zh="查看对比 Firecrawl /monitor">Compare vs Firecrawl /monitor</a>
+    </div>
+  </main>
+
+  <footer>
+    ShelfSignal v1.3.0 · MIT License ·
+    <a href="../../llms.txt">llms.txt</a>
+    <a href="../../llms-full.txt">llms-full.txt</a>
+    <a href="../../sitemap.xml">sitemap.xml</a>
+    <a href="../../robots.txt">robots.txt</a>
+    <a href="../../mcp-server/index.html">MCP Server</a>
+  </footer>
+  <script src="../../assets/i18n.js"></script>
+</body>
+</html>

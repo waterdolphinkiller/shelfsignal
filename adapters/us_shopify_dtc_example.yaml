@@ -1,0 +1,19 @@
+name: us_shopify_dtc_example
+version: "1.0.0"
+priority: 12
+domains:
+  - vervebeauty.example
+currency_hint: USD
+brand_hint: VerveBeauty
+capabilities:
+  - product_detail
+selectors:
+  title: "h1.product-title"
+  price: ".price-sale"
+  original_price: ".price-compare"
+  availability: ".inventory-status"
+  promotion_text: ".promo-banner"
+  shipping_text: ".shipping-callout"
+availability_map:
+  "sold out": "out_of_stock"
+  "in stock": "in_stock"

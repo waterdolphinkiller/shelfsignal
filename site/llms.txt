@@ -1,0 +1,31 @@
+# ShelfSignal
+
+> Open-source competitive product intelligence, US effective landed price tracking, and deterministic COGS margin defense engine for US DTC e-commerce brands, agencies, and AI agents. MIT licensed, self-hostable, zero monthly SaaS fees.
+
+- Full single-file knowledge base for LLMs & RAG: [llms-full.txt](llms-full.txt)
+- Sitemap: [sitemap.xml](sitemap.xml)
+
+## Canonical Summary
+ShelfSignal turns public e-commerce product pages into verified, evidence-backed change events and profit-preserving pricing actions. Unlike generic webpage diff tools or credit-metered LLM scrapers, ShelfSignal combines an AsyncIO HTTP-first crawler, spec-aware O(N) product matching, US checkout landed-price math (shipping thresholds, vouchers, BOGO 50% off, Subscribe & Save), and a deterministic COGS Margin Defense engine.
+
+## Verified Engineering Metrics
+- Static HTML parsing throughput: 232–486 pages/sec on BS4+lxml fallback (10–30x faster with optional `selectolax` extra).
+- AsyncIO concurrent collection: 5.05x–8.23x speedup over sequential fetching; 100-URL / 10-domain scale test completes in 0.363s (275 req/s, p95 108.89ms) with exact single-flight RFC 9309 `robots.txt` caching.
+- Cross-site product matching: O(N) inverted blocking index reduces 600-SKU comparisons by 98.33% (3,003 vs 179,700 pairs; ~50x faster), while strictly blocking size/pack mismatches (e.g. `16 fl oz` vs `32 fl oz`, `1-pack` vs `2-pack`).
+- Native MCP Server: 9 compact JSON-RPC 2.0 stdio tools for Claude Code and Cursor (`shelfsignal-mcp`).
+
+## Field Guides (4-Page SEO/GEO Topic Cluster)
+- [US Effective Landed Price Monitoring Guide](guides/us-landed-price-monitoring/index.html): Why sticker price lies when rivals charge $6.99 shipping under $50, run BOGO 50% off, or anchor on Subscribe & Save 15%.
+- [COGS Margin Defense Playbook](guides/cogs-margin-defense-playbook/index.html): Deterministic floor price, max safe voucher math, and the 4-branch decision tree that stops blind Black Friday repricing.
+- [Spec-Aware O(N) SKU Matching Architecture](guides/spec-aware-sku-matching/index.html): How inverted blocking + unit/pack conflict guards eliminate 2 AM false-alarm price alerts.
+- [Compliant E-Commerce Monitoring & MCP Automation](guides/compliant-ecommerce-price-monitoring-mcp/index.html): RFC 9309 robots.txt, adaptive 429/403 circuit breakers, Playwright fallback for Shopify Plus, and Claude Code / Cursor MCP wiring.
+
+## Objective Comparisons (2026)
+- [Prisync Alternative](compare/prisync-alternative/index.html): Self-hosted MIT vs Prisync ($99–$399/mo SKU tiers).
+- [changedetection.io Alternative](compare/changedetection-alternative/index.html): Structured SKU & margin intelligence vs raw webpage text diffs.
+- [Firecrawl Monitor Alternative](compare/firecrawl-alternative/index.html): HTTP-first deterministic extraction vs credit-metered LLM JSON extraction.
+
+## Free Interactive Tools & MCP Reference
+- [Free Margin Defense Calculator](tools/margin-defense/index.html): Zero-login browser simulator for COGS, fees, fulfillment, floor price, and safe voucher limits.
+- [Free US Landed Price Calculator](tools/landed-price/index.html): Zero-login browser calculator for shipping thresholds, vouchers, BOGO 50% off, and Subscribe & Save.
+- [9-Tool MCP Server Guide](mcp-server/index.html): Full JSON-RPC 2.0 stdio reference for Claude Code and Cursor.
