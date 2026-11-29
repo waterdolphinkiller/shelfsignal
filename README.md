@@ -37,6 +37,8 @@ Outputs `docs/media/shelfsignal-demo.mp4` and `docs/media/shelfsignal-demo.gif`.
 - **Editorial Web Console (`EN / 华语`)**: `Ctrl+K` command palette, drag-and-drop CSV/TXT URL import, 3-step Quick Start bar, 1-click quick filter chips, drag-to-reorder saved filter views, 14-day SVG price trend + COGS drawer, and Visual Adapter Studio.
 - **Native 9-Tool MCP Server (`shelfsignal-mcp`)**: JSON-RPC 2.0 stdio integration for Claude Code and Cursor.
 
+[![shelfsignal-mcp MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/waterdolphinkiller/shelfsignal/badges/card.svg)](https://glama.ai/mcp/servers/waterdolphinkiller/shelfsignal)
+
 ## Verified Benchmarks
 
 | Benchmark | Baseline | ShelfSignal v1.3.0 | Improvement |
