@@ -119,6 +119,8 @@ class TestV050MarginDefenseEngine(unittest.TestCase):
                 }
             )
             self.assertEqual(json.loads(m_call["result"]["content"][0]["text"])["recommended_action"], "capture_oos_demand")
+            # close the app's SQLite connection so the temp dir can be removed (Windows)
+            client.app.state.db.close()
 
 
     def test_v051_ux_endpoints_and_dashboard_features(self) -> None:
@@ -154,6 +156,8 @@ class TestV050MarginDefenseEngine(unittest.TestCase):
             html = client.get("/").text
             for marker in ("openCmdPalette", "urlDropzone", "field-chip", "drawerBackdrop", "toggleLang", "toastWrap"):
                 self.assertIn(marker, html)
+            # close the app's SQLite connection so the temp dir can be removed (Windows)
+            client.app.state.db.close()
 
 
     def test_v100_us_first_promos_and_demo(self) -> None:

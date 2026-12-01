@@ -237,6 +237,8 @@ class TestV030AsyncEngineAndPlugins(unittest.TestCase):
             self.assertEqual(prom.status_code, 200)
             self.assertIn("shelfsignal_requests_total", prom.text)
             self.assertEqual(client.get("/api/adapters").status_code, 200)
+            # close the app's SQLite connection so the temp dir can be removed (Windows)
+            client.app.state.db.close()
 
         # 4. Verify LLMProviderAdapter budget circuit breaker (offline safe)
         llm = LLMProviderAdapter(provider="openai", api_key="test-key", max_tokens_budget=100)

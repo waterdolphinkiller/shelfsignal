@@ -237,6 +237,7 @@ def create_app(
     @app.on_event("shutdown")
     async def _on_shutdown() -> None:
         await scheduler.stop()
+        db.close()
 
     dashboard_path = Path(__file__).parent / "dashboard.html"
 
@@ -675,12 +676,16 @@ def create_app(
     @app.post("/api/demo/seed")
     def seed_demo_endpoint() -> Dict[str, Any]:
         from shelfsignal.demo.seeder import seed_demo_workspace
-        # Close and re-seed cleanly if file-backed, or seed directly into db_path
+        # The seeder deletes and recreates the database file. Close our connection first:
+        # Windows refuses to delete an open file, and elsewhere the old connection (and its
+        # WAL files) would keep pointing at the deleted database.
         if db_path != ":memory:":
-            info = seed_demo_workspace(db_path)
-            # Re-open fresh connection on app.state.db
-            new_db = ShelfSignalDB(db_path)
-            db._conn = new_db._conn
+            db.close()
+            try:
+                info = seed_demo_workspace(db_path)
+            finally:
+                # Re-open a fresh connection on app.state.db, even if seeding failed
+                db._conn = ShelfSignalDB(db_path)._conn
             return info
         return {"db_path": ":memory:", "monitors_seeded": 0, "events_seeded": 0}
 

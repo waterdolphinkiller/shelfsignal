@@ -398,6 +398,8 @@ class TestEndToEndWorkerStorageAIAPIAndCLI(unittest.TestCase):
 
             saved_snap = save_compressed_snapshot(snap_dir, "test_snap", en_before)
             self.assertIn("HydraGlow", read_compressed_snapshot(saved_snap))
+            # close the app's SQLite connection so the temp dir can be removed (Windows)
+            app.state.db.close()
 
     def test_cli_fetch_diff_match_and_schema(self) -> None:
         runner = CliRunner()
