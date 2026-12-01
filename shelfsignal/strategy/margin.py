@@ -7,6 +7,7 @@ margin floor) into verifiable, non-hallucinated pricing & merchandising actions.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from decimal import ROUND_CEILING, Decimal
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
@@ -92,11 +93,16 @@ def compute_margin_floor_price(
     fulfillment_cost: float,
     min_margin_pct: float,
 ) -> float:
-    """Compute exact minimum selling price required to maintain min_margin_pct."""
+    """Compute the minimum selling price, in whole cents, that still keeps min_margin_pct.
+
+    Rounded up, never to the nearest cent: rounding 18.1818 down to 18.18 would sell below the floor.
+    """
     denom = 1.0 - (platform_fee_pct / 100.0) - (min_margin_pct / 100.0)
     if denom <= 0.01:
         raise ValueError("platform_fee_pct + min_margin_pct must be < 99%")
-    return round((cogs + fulfillment_cost) / denom, 2)
+    exact = (cogs + fulfillment_cost) / denom
+    # round(..., 6) drops float noise first, so an exact 20.00 is not pushed up to 20.01
+    return float(Decimal(repr(round(exact, 6))).quantize(Decimal("0.01"), rounding=ROUND_CEILING))
 
 
 def evaluate_margin_defense(
