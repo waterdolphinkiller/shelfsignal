@@ -125,6 +125,8 @@ class TestV040CompetitiveMoats(unittest.TestCase):
                 }
             )
             self.assertEqual(json.loads(lp_call["result"]["content"][0]["text"])["bundle_effective_unit_price"], 40.0)
+            # close the app's SQLite connection so the temp dir can be removed (Windows)
+            app.state.db.close()
 
 
     def test_v041_edge_case_hardening(self) -> None:
