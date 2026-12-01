@@ -34,7 +34,7 @@ def format_alert_message(event: ChangeEvent) -> str:
     lines = [
         f"[ShelfSignal] {event.event_type.value.replace('_', ' ').title()}",
         f"Product: {event.product_title or event.source_url}",
-        f"Competitor: {event.site_domain}",
+        f"{'Seller' if event.event_type == ChangeEventType.MAP_VIOLATION else 'Competitor'}: {event.site_domain}",
         f"Field: {event.field_name}",
         f"Old Value: {event.old_value}",
         f"New Value: {event.new_value}",
@@ -92,6 +92,8 @@ class AlertEngine:
         elif et == ChangeEventType.PROMOTION_CHANGE and rule.alert_on_promotion_change:
             matched = True
         elif et == ChangeEventType.LAYOUT_CHANGED and rule.alert_on_layout_change:
+            matched = True
+        elif et == ChangeEventType.MAP_VIOLATION and getattr(rule, "alert_on_map_violation", True):
             matched = True
         elif et == ChangeEventType.CURRENCY_CHANGE:
             matched = True

@@ -70,6 +70,7 @@ class ChangeEventType(str, Enum):
     SHIPPING_CHANGE = "shipping_change"
     EXTRACTION_FAILED = "extraction_failed"
     LAYOUT_CHANGED = "layout_changed"
+    MAP_VIOLATION = "map_violation"
 
 
 class Severity(str, Enum):
@@ -297,6 +298,7 @@ class AlertRule(BaseModel):
     alert_on_promotion_change: bool = True
     alert_on_extraction_failure_streak: int = 3
     alert_on_layout_change: bool = True
+    alert_on_map_violation: bool = True
     cooldown_minutes: int = 360
     channels: List[str] = Field(default_factory=lambda: ["email"])
     webhook_url: Optional[str] = None
