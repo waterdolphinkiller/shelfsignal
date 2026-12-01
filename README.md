@@ -78,6 +78,27 @@ python -m shelfsignal margin --own-price 49.99 --cogs 18.00 --fee-pct 3.0 --fulf
 PYTHONPATH=. python scripts/verify_release.py
 ```
 
+## MAP Compliance Monitoring (for Brands)
+
+If you sell through resellers, ShelfSignal can watch their listings against your **Minimum Advertised Price** policy and draft the enforcement emails for you.
+
+```bash
+python -m shelfsignal map init --out map-policy.yaml       # template: brand, authorised sellers, items with MAP prices
+python -m shelfsignal monitor add https://reseller.example/products/trailpro-2
+python -m shelfsignal monitor run
+python -m shelfsignal map check --policy map-policy.yaml --notices ./notices --alert
+```
+
+`map check` matches each monitored listing to a policy item (by GTIN, then SKU, then a title phrase) and reports:
+
+- **Advertised violations:** the advertised price is below MAP (an optional `tolerance_pct` gives leeway).
+- **Promotion violations:** the advertised price respects MAP, but an on-page coupon, "extra % off" or BOGO takes the effective price below it. These are reported separately, and `check_promotions: false` turns them off.
+- **Unauthorised sellers:** MAP products listed on domains that are not in `authorized_sellers`.
+
+Only each listing's latest observation counts as a current violation, so a seller who fixes the price drops off. History is kept for escalation: sellers are ranked by distinct violation days in the last `--window` days (default 90) and move from **first notice** to **second notice** to **final notice**. `--notices` writes one ready-to-review letter per seller with an evidence list (product, MAP, price seen, time, URL, snapshot id).
+
+`--alert` saves each violation as a `map_violation` event and runs the workspace's alert rules, so violations reach the Slack, webhook (HMAC-signed), Telegram or email channels you already use. Delivery is a dry run that shows the payloads until you add `--send`. Rules can opt out with `alert_on_map_violation: false`.
+
 ## Connect to Claude Code / Cursor (9-Tool MCP Server)
 
 ```json

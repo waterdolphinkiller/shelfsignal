@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, Optional
 from urllib.parse import urlparse
 
 import click
@@ -313,6 +313,102 @@ def margin_cmd(
     )
     dec = evaluate_margin_defense(econ, competitor_price=comp_price, competitor_availability=comp_avail)
     click.echo(json.dumps(dec.to_dict(), ensure_ascii=False, indent=2))
+
+
+MAP_POLICY_TEMPLATE = """# ShelfSignal MAP policy. Products are matched to listings by gtin, then sku, then title_contains.
+brand: Acme Outdoor
+contact: channel@acme.example
+tolerance_pct: 0          # allow this % below MAP before flagging
+check_promotions: true    # also flag coupons / "extra % off" that take the effective price below MAP
+authorized_sellers:
+  - rei.com
+  - backcountry.com
+items:
+  - name: TrailPro 2 Tent
+    sku: ACM-TP2
+    gtin: "0012345678905"
+    map_price: 249.00
+    currency: USD
+  - name: Summit 30L Pack
+    title_contains: summit 30l
+    map_price: 129.00
+"""
+
+
+@cli.group("map")
+def map_group() -> None:
+    """MAP (Minimum Advertised Price) compliance monitoring for brands."""
+
+
+@map_group.command("init")
+@click.option("--out", "out_path", default="map-policy.yaml", help="Where to write the template policy.")
+def map_init(out_path: str) -> None:
+    """Write a MAP policy template to edit."""
+    path = Path(out_path)
+    if path.exists():
+        raise click.ClickException(f"{out_path} already exists.")
+    path.write_text(MAP_POLICY_TEMPLATE, encoding="utf-8")
+    click.echo(f"Wrote {out_path}. Edit the items and authorised sellers, then run `shelfsignal map check --policy {out_path}`.")
+
+
+@map_group.command("check")
+@click.option("--policy", "policy_path", required=True, help="MAP policy file (.yaml or .json).")
+@click.option("--db", "db_path", default="shelfsignal.db", help="SQLite database path.")
+@click.option("--workspace", "workspace_id", default=None, help="Workspace ID.")
+@click.option("--window", "window_days", default=90, type=int, help="Days of history used for repeat-offender escalation.")
+@click.option("--notices", "notices_dir", default=None, help="Write one notice letter per seller into this folder.")
+@click.option("--alert", is_flag=True, default=False, help="Record violations as events and run the workspace's alert rules.")
+@click.option("--send", is_flag=True, default=False, help="With --alert: actually deliver (default is a dry run that shows the payloads).")
+def map_check(policy_path: str, db_path: str, workspace_id: Optional[str], window_days: int, notices_dir: Optional[str], alert: bool, send: bool) -> None:
+    """Check every monitored listing against the MAP policy."""
+    from shelfsignal.alerts.engine import AlertEngine
+    from shelfsignal.strategy.map_policy import MapPolicy, current_violations, evaluate_observations, render_notice, seller_report, violation_to_event
+
+    try:
+        policy = MapPolicy.from_file(policy_path)
+    except (OSError, ValueError) as exc:
+        raise click.ClickException(f"Could not load MAP policy: {exc}")
+    db = ShelfSignalDB(db_path)
+    try:
+        workspaces = db.list_workspaces()
+        if not workspaces:
+            raise click.ClickException("No workspaces found. Add monitors first with `shelfsignal monitor add <url>`.")
+        ws_id = workspace_id or workspaces[0]["id"]
+        observations = db.list_observations(ws_id, limit=200_000)
+        current = current_violations(observations, policy)
+        sellers = seller_report(evaluate_observations(observations, policy), policy, window_days=window_days)
+        result: Dict[str, Any] = {
+            "policy": policy.brand,
+            "listings_checked": len({o["source_url"] for o in observations if policy.match(o)}),
+            "current_violations": [v.to_dict() for v in current],
+            "sellers": sellers,
+        }
+        if notices_dir:
+            out = Path(notices_dir)
+            out.mkdir(parents=True, exist_ok=True)
+            history = evaluate_observations(observations, policy)
+            written = []
+            for s in sellers:
+                f = out / f"{s['seller'].replace(':', '_')}-{s['escalation']}.txt"
+                f.write_text(render_notice(s, history, policy), encoding="utf-8")
+                written.append(str(f))
+            result["notices"] = written
+        if alert:
+            engine = AlertEngine()
+            rules = db.list_alert_rules(ws_id)
+            deliveries = []
+            for v in current:
+                event = violation_to_event(v, ws_id)
+                db.save_change_event(event)
+                for rule in rules:
+                    if engine.should_trigger(rule, event):
+                        deliveries += [r.__dict__ for r in engine.dispatch(rule, event, dry_run=not send)]
+            result["alert_deliveries"] = deliveries
+            if not rules:
+                result["alert_note"] = "No alert rules in this workspace; violations were saved as events only."
+    finally:
+        db.close()
+    click.echo(json.dumps(result, ensure_ascii=False, indent=2, default=str))
 
 
 if __name__ == "__main__":
