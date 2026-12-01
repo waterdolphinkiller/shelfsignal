@@ -29,7 +29,10 @@ def main() -> None:
     print(f"[OK] Version unified across repo: v{ver}")
 
     # 2. Static site GEO/SEO/AEO integrity
-    html_files = sorted(SITE.rglob("*.html"))
+    # Search-engine ownership files (e.g. google<token>.html) are one-line tokens, not pages.
+    html_files = sorted(
+        f for f in SITE.rglob("*.html") if not re.fullmatch(r"google[0-9a-f]+\.html", f.name)
+    )
     jsonld_count = 0
     broken_links = []
     for f in html_files:
