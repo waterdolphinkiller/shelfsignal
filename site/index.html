@@ -360,6 +360,84 @@
     .fp-mini.active, .fp-mini:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
     .orbit-hint { font-size: 9.5px; color: var(--muted); margin-top: 6px; letter-spacing: 0.06em; }
   </style>
+<style id="wd-polish">
+/* Waterdolphin family polish v1 (shared by all tool sites).
+   Each site keeps its own colours and fonts; this layer only sets the shared
+   geometry (pill controls, soft fields), the press feel, and one ease curve. */
+:root {
+  --wd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --wd-ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 1. Buttons and button-styled links: one pill shape, sentence-case label, tactile press */
+:is(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, [class^="btn-"], [class*=" btn-"], a[class*="button"], a[class*="cta"]):not([role="tab"]):not([role="switch"]):not([class*="swatch"]):not([class*="card"]):not([class*="tile"]):not([class*="plate"]):not([class*="preset"]) {
+  border-radius: 999px !important;
+  font-family: var(--wd-ui-font) !important;
+  text-transform: none !important;
+  letter-spacing: -0.005em !important;
+  font-weight: 500;
+  transition: background-color 0.3s var(--wd-ease), color 0.3s var(--wd-ease), border-color 0.3s var(--wd-ease), box-shadow 0.3s var(--wd-ease), transform 0.45s var(--wd-ease), opacity 0.3s var(--wd-ease) !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, [class^="btn-"], [class*=" btn-"], a[class*="button"], a[class*="cta"]):not(:disabled):active {
+  transform: scale(0.97) !important;
+  transition-duration: 0.12s !important;
+}
+
+/* 1b. Buttons that are really cards keep a card shape */
+:is(button, a)[class*="card"], :is(button, a)[class*="tile"], button[class*="plate"], button[class*="preset"] {
+  border-radius: 16px !important;
+  transition: background-color 0.3s var(--wd-ease), border-color 0.3s var(--wd-ease), box-shadow 0.35s var(--wd-ease), transform 0.45s var(--wd-ease) !important;
+}
+
+/* 2. Tabs and segmented options: pills too, but keep their own layout */
+[role="tab"] {
+  border-radius: 999px !important;
+  transition: background-color 0.3s var(--wd-ease), color 0.3s var(--wd-ease), box-shadow 0.3s var(--wd-ease) !important;
+}
+
+/* 3. Small labels (tags, badges, chips) */
+:is([class~="tag"], [class~="badge"], [class~="chip"], [class~="pill"], [class*="tag-"], [class*="badge-"], [class*="chip-"]) {
+  border-radius: 999px !important;
+}
+
+/* 4. Text fields and menus: soft, not boxy */
+:is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="file"]), select, textarea) {
+  border-radius: 12px !important;
+  transition: border-color 0.25s var(--wd-ease), box-shadow 0.25s var(--wd-ease), background-color 0.25s var(--wd-ease) !important;
+}
+
+/* 5. Inline code and keyboard keys */
+:not(pre) > code, kbd {
+  border-radius: 6px !important;
+}
+
+/* 6. Keyboard focus that is easy to see */
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, currentColor 35%, transparent) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
 </head>
 <body>
   <header class="site-nav">
