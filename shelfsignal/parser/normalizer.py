@@ -9,20 +9,21 @@ from shelfsignal.schema.models import AvailabilityStatus, NormalizedSpec
 
 # Currency patterns ordered from most specific to generic
 CURRENCY_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
-    ("MYR", re.compile(r"(?:\bMYR\b|\bRM\b)", re.IGNORECASE)),
-    ("SGD", re.compile(r"(?:\bSGD\b|S\$)", re.IGNORECASE)),
+    ("MYR", re.compile(r"(?:\bMYR\b|\bRM(?=\b|\d))", re.IGNORECASE)),
+    ("USD", re.compile(r"(?:\bUSD\b|US\$)", re.IGNORECASE)),
+    ("SGD", re.compile(r"(?:\bSGD\b|(?<![a-z])S\$)", re.IGNORECASE)),
     ("CAD", re.compile(r"(?:\bCAD\b|CA?\$)", re.IGNORECASE)),
     ("AUD", re.compile(r"(?:\bAUD\b|AU?\$)", re.IGNORECASE)),
     ("GBP", re.compile(r"(?:\bGBP\b|£)", re.IGNORECASE)),
     ("EUR", re.compile(r"(?:\bEUR\b|€)", re.IGNORECASE)),
-    ("USD", re.compile(r"(?:\bUSD\b|US\$|\$)", re.IGNORECASE)),
+    ("USD", re.compile(r"\$")),
     ("IDR", re.compile(r"(?:\bIDR\b|\bRp\.?)", re.IGNORECASE)),
     ("THB", re.compile(r"(?:\bTHB\b|฿)", re.IGNORECASE)),
     ("VND", re.compile(r"(?:\bVND\b|₫)", re.IGNORECASE)),
     ("CNY", re.compile(r"(?:\bCNY\b|\bRMB\b|¥|￥)", re.IGNORECASE)),
 ]
 
-PRICE_NUMBER_RE = re.compile(r"(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)")
+PRICE_NUMBER_RE = re.compile(r"(?:\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,]\d{1,2})?")
 
 OUT_OF_STOCK_PHRASES = [
     "out of stock",

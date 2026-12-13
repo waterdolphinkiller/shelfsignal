@@ -9,6 +9,7 @@ import os
 import secrets
 import sqlite3
 import threading
+from contextlib import closing
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -330,6 +331,16 @@ class _LockedSQLiteConnection:
         with self._lock:
             return self._raw.execute(sql, params)
 
+    # Fetching steps the SQLite statement too. Keep the cursor inside the lock
+    # until it is exhausted or closed, even when row conversion raises.
+    def fetchone(self, sql: str, params=()) -> Optional[sqlite3.Row]:
+        with self._lock, closing(self._raw.execute(sql, params)) as cursor:
+            return cursor.fetchone()
+
+    def fetchall(self, sql: str, params=()) -> List[sqlite3.Row]:
+        with self._lock, closing(self._raw.execute(sql, params)) as cursor:
+            return cursor.fetchall()
+
     def executescript(self, sql: str):
         with self._lock:
             return self._raw.executescript(sql)
@@ -398,15 +409,15 @@ class ShelfSignalDB:
         }
 
     def authenticate_user(self, email: str, password: str) -> Optional[Dict[str, Any]]:
-        row = self._conn.execute(
+        row = self._conn.fetchone(
             "SELECT * FROM users WHERE email = ?", (email.strip().lower(),)
-        ).fetchone()
+        )
         if not row or not _verify_password(password, row["password_hash"]):
             return None
-        org = self._conn.execute(
+        org = self._conn.fetchone(
             "SELECT id, name, plan_tier FROM organizations WHERE owner_user_id = ? LIMIT 1",
             (row["id"],),
-        ).fetchone()
+        )
         return {
             "user_id": row["id"],
             "email": row["email"],
@@ -417,7 +428,7 @@ class ShelfSignalDB:
         }
 
     def get_user_by_token(self, token: str) -> Optional[Dict[str, Any]]:
-        row = self._conn.execute("SELECT * FROM users WHERE api_token = ?", (token,)).fetchone()
+        row = self._conn.fetchone("SELECT * FROM users WHERE api_token = ?", (token,))
         return dict(row) if row else None
 
     def create_workspace(
@@ -455,16 +466,16 @@ class ShelfSignalDB:
 
     def list_workspaces(self, organization_id: Optional[str] = None) -> List[Dict[str, Any]]:
         if organization_id:
-            rows = self._conn.execute(
+            rows = self._conn.fetchall(
                 "SELECT * FROM workspaces WHERE organization_id = ? ORDER BY created_at ASC",
                 (organization_id,),
-            ).fetchall()
+            )
         else:
-            rows = self._conn.execute("SELECT * FROM workspaces ORDER BY created_at ASC").fetchall()
+            rows = self._conn.fetchall("SELECT * FROM workspaces ORDER BY created_at ASC")
         return [dict(r) for r in rows]
 
     def get_workspace(self, workspace_id: str) -> Optional[Dict[str, Any]]:
-        row = self._conn.execute("SELECT * FROM workspaces WHERE id = ?", (workspace_id,)).fetchone()
+        row = self._conn.fetchone("SELECT * FROM workspaces WHERE id = ?", (workspace_id,))
         return dict(row) if row else None
 
     # ---------- Competitors & Monitors ----------
@@ -482,10 +493,10 @@ class ShelfSignalDB:
         return {"id": cid, "workspace_id": workspace_id, "name": name, "domain": domain, "country": country}
 
     def list_competitors(self, workspace_id: str) -> List[Dict[str, Any]]:
-        rows = self._conn.execute(
+        rows = self._conn.fetchall(
             "SELECT * FROM competitors WHERE workspace_id = ? ORDER BY created_at DESC",
             (workspace_id,),
-        ).fetchall()
+        )
         return [dict(r) for r in rows]
 
     def create_monitor(
@@ -523,23 +534,23 @@ class ShelfSignalDB:
         return self.get_monitor(mid)  # type: ignore[return-value]
 
     def get_monitor(self, monitor_id: str) -> Optional[Dict[str, Any]]:
-        row = self._conn.execute("SELECT * FROM monitors WHERE id = ?", (monitor_id,)).fetchone()
+        row = self._conn.fetchone("SELECT * FROM monitors WHERE id = ?", (monitor_id,))
         return dict(row) if row else None
 
     def list_monitors(self, workspace_id: str) -> List[Dict[str, Any]]:
-        rows = self._conn.execute(
+        rows = self._conn.fetchall(
             "SELECT * FROM monitors WHERE workspace_id = ? ORDER BY created_at DESC",
             (workspace_id,),
-        ).fetchall()
+        )
         return [dict(r) for r in rows]
 
     def delete_monitor(self, monitor_id: str) -> bool:
         """Delete a monitor and cascade its snapshots/observations (privacy compliance)."""
         # Remove compressed snapshot files if present
-        snap_rows = self._conn.execute(
+        snap_rows = self._conn.fetchall(
             "SELECT storage_path FROM snapshots WHERE monitor_id = ? AND storage_path IS NOT NULL",
             (monitor_id,),
-        ).fetchall()
+        )
         for sr in snap_rows:
             try:
                 p = Path(sr["storage_path"])
@@ -576,9 +587,9 @@ class ShelfSignalDB:
     def upsert_product_for_monitor(
         self, workspace_id: str, monitor_id: str, obs: ProductObservation, is_own_product: bool = False
     ) -> str:
-        existing = self._conn.execute(
+        existing = self._conn.fetchone(
             "SELECT product_id FROM product_sources WHERE monitor_id = ? LIMIT 1", (monitor_id,)
-        ).fetchone()
+        )
         if existing:
             pid = existing["product_id"]
             self._conn.execute(
@@ -702,12 +713,12 @@ class ShelfSignalDB:
         return obs.observation_id
 
     def get_latest_valid_observation(self, monitor_id: str) -> Tuple[Optional[ProductObservation], Optional[str]]:
-        row = self._conn.execute(
+        row = self._conn.fetchone(
             """SELECT raw_json, snapshot_id FROM product_observations
                WHERE monitor_id = ? AND status IN ('success', 'partial_success')
                ORDER BY collected_at DESC LIMIT 1""",
             (monitor_id,),
-        ).fetchone()
+        )
         if not row:
             return None, None
         return ProductObservation.parse_raw(row["raw_json"]), row["snapshot_id"]
@@ -716,15 +727,15 @@ class ShelfSignalDB:
         self, workspace_id: str, monitor_id: Optional[str] = None, limit: int = 200
     ) -> List[Dict[str, Any]]:
         if monitor_id:
-            rows = self._conn.execute(
+            rows = self._conn.fetchall(
                 "SELECT * FROM product_observations WHERE workspace_id = ? AND monitor_id = ? ORDER BY collected_at DESC LIMIT ?",
                 (workspace_id, monitor_id, limit),
-            ).fetchall()
+            )
         else:
-            rows = self._conn.execute(
+            rows = self._conn.fetchall(
                 "SELECT * FROM product_observations WHERE workspace_id = ? ORDER BY collected_at DESC LIMIT ?",
                 (workspace_id, limit),
-            ).fetchall()
+            )
         return [dict(r) for r in rows]
 
     # ---------- Change Events & North Star Feedback ----------
@@ -783,7 +794,7 @@ class ShelfSignalDB:
             params.append(since_iso)
         query += " ORDER BY detected_at DESC LIMIT ?"
         params.append(limit)
-        rows = self._conn.execute(query, params).fetchall()
+        rows = self._conn.fetchall(query, params)
         return [dict(r) for r in rows]
 
     def set_event_feedback(self, event_id: str, useful: bool, acknowledged: bool = True) -> bool:
@@ -830,10 +841,10 @@ class ShelfSignalDB:
         return cur.rowcount > 0
 
     def list_product_matches(self, workspace_id: str) -> List[Dict[str, Any]]:
-        rows = self._conn.execute(
+        rows = self._conn.fetchall(
             "SELECT * FROM product_matches WHERE workspace_id = ? ORDER BY score DESC",
             (workspace_id,),
-        ).fetchall()
+        )
         return [dict(r) for r in rows]
 
     # ---------- Parser Versions, Test Runs & Rollback ----------
@@ -887,9 +898,9 @@ class ShelfSignalDB:
         return rid
 
     def activate_parser_version(self, version_id: str) -> bool:
-        row = self._conn.execute(
+        row = self._conn.fetchone(
             "SELECT site_domain FROM parser_versions WHERE id = ?", (version_id,)
-        ).fetchone()
+        )
         if not row:
             return False
         self._conn.execute(
@@ -900,10 +911,10 @@ class ShelfSignalDB:
         return True
 
     def get_active_parser(self, site_domain: str) -> Optional[ParserSelectorRule]:
-        row = self._conn.execute(
+        row = self._conn.fetchone(
             "SELECT * FROM parser_versions WHERE site_domain = ? AND is_active = 1 ORDER BY created_at DESC LIMIT 1",
             (site_domain,),
-        ).fetchone()
+        )
         if not row:
             return None
         return ParserSelectorRule(
@@ -929,9 +940,9 @@ class ShelfSignalDB:
         return rule.alert_id
 
     def list_alert_rules(self, workspace_id: str) -> List[AlertRule]:
-        rows = self._conn.execute(
+        rows = self._conn.fetchall(
             "SELECT config_json FROM alerts WHERE workspace_id = ? AND enabled = 1", (workspace_id,)
-        ).fetchall()
+        )
         return [AlertRule.parse_raw(r["config_json"]) for r in rows]
 
     def save_notification_delivery(
@@ -963,24 +974,24 @@ class ShelfSignalDB:
         self._conn.commit()
 
     def get_usage_summary(self, organization_id: str) -> Dict[str, Any]:
-        org = self._conn.execute("SELECT plan_tier FROM organizations WHERE id = ?", (organization_id,)).fetchone()
+        org = self._conn.fetchone("SELECT plan_tier FROM organizations WHERE id = ?", (organization_id,))
         tier = org["plan_tier"] if org else PlanTier.FREE.value
         limits = PLAN_LIMITS.get(tier, PLAN_LIMITS[PlanTier.FREE.value])
 
-        ws_count = self._conn.execute(
+        ws_count = self._conn.fetchone(
             "SELECT COUNT(*) AS c FROM workspaces WHERE organization_id = ?", (organization_id,)
-        ).fetchone()["c"]
-        mon_count = self._conn.execute(
+        )["c"]
+        mon_count = self._conn.fetchone(
             """SELECT COUNT(*) AS c FROM monitors m
                JOIN workspaces w ON m.workspace_id = w.id
                WHERE w.organization_id = ? AND m.status = 'active'""",
             (organization_id,),
-        ).fetchone()["c"]
+        )["c"]
 
-        rows = self._conn.execute(
+        rows = self._conn.fetchall(
             "SELECT metric, SUM(quantity) AS total FROM usage_records WHERE organization_id = ? GROUP BY metric",
             (organization_id,),
-        ).fetchall()
+        )
         metrics = {r["metric"]: int(r["total"]) for r in rows}
 
         return {
@@ -998,32 +1009,32 @@ class ShelfSignalDB:
 
     def get_data_quality_metrics(self, workspace_id: str) -> Dict[str, Any]:
         """Compute Section 6.5 & 15.2 operational data quality and North Star metrics."""
-        obs_total = self._conn.execute(
+        obs_total = self._conn.fetchone(
             "SELECT COUNT(*) AS c FROM product_observations WHERE workspace_id = ?", (workspace_id,)
-        ).fetchone()["c"]
-        obs_ok = self._conn.execute(
+        )["c"]
+        obs_ok = self._conn.fetchone(
             "SELECT COUNT(*) AS c FROM product_observations WHERE workspace_id = ? AND status = 'success'",
             (workspace_id,),
-        ).fetchone()["c"]
-        price_valid = self._conn.execute(
+        )["c"]
+        price_valid = self._conn.fetchone(
             "SELECT COUNT(*) AS c FROM product_observations WHERE workspace_id = ? AND price IS NOT NULL AND price > 0",
             (workspace_id,),
-        ).fetchone()["c"]
-        matches_total = self._conn.execute(
+        )["c"]
+        matches_total = self._conn.fetchone(
             "SELECT COUNT(*) AS c FROM product_matches WHERE workspace_id = ?", (workspace_id,)
-        ).fetchone()["c"]
-        matches_confirmed = self._conn.execute(
+        )["c"]
+        matches_confirmed = self._conn.fetchone(
             "SELECT COUNT(*) AS c FROM product_matches WHERE workspace_id = ? AND review_status IN ('confirmed','merged')",
             (workspace_id,),
-        ).fetchone()["c"]
-        useful_events = self._conn.execute(
+        )["c"]
+        useful_events = self._conn.fetchone(
             "SELECT COUNT(*) AS c FROM change_events WHERE workspace_id = ? AND useful_feedback = 1",
             (workspace_id,),
-        ).fetchone()["c"]
-        false_positives = self._conn.execute(
+        )["c"]
+        false_positives = self._conn.fetchone(
             "SELECT COUNT(*) AS c FROM change_events WHERE workspace_id = ? AND useful_feedback = 0",
             (workspace_id,),
-        ).fetchone()["c"]
+        )["c"]
         rated_events = useful_events + false_positives
 
         return {
@@ -1069,9 +1080,9 @@ class ShelfSignalDB:
         }
 
     def list_product_economics(self, workspace_id: str) -> List[Dict[str, Any]]:
-        rows = self._conn.execute(
+        rows = self._conn.fetchall(
             "SELECT * FROM product_economics WHERE workspace_id = ?", (workspace_id,)
-        ).fetchall()
+        )
         return [dict(r) for r in rows]
 
     def export_workspace_data(self, workspace_id: str) -> Dict[str, Any]:
