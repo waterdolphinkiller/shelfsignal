@@ -71,6 +71,32 @@ FIXTURES_DIR = Path(__file__).resolve().parent.parent / "fixtures"
 
 
 class TestNormalizerAndParser(unittest.TestCase):
+    def test_price_currency_boundaries(self) -> None:
+        for text, expected in [
+            ("RM 1299.90", (1299.90, "MYR", None, None)),
+            ("RM 1299 - 1599", (1299, "MYR", 1299, 1599)),
+            ("US$89.90", (89.90, "USD", None, None)),
+            ("RM99.90", (99.90, "MYR", None, None)),
+            ("S$89", (89, "SGD", None, None)),
+            ("A$89", (89, "AUD", None, None)),
+            ("RM 1,299.90", (1299.90, "MYR", None, None)),
+            ("€1.299,90", (1299.90, "EUR", None, None)),
+            ("25% off", (None, None, None, None)),
+            ("FIRM99", (99, None, None, None)),
+            ("RMB 99", (99, "CNY", None, None)),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(parse_price_text(text), expected)
+        self.assertEqual(parse_price_text("1299.90", "CAD"), (1299.90, "CAD", None, None))
+
+    def test_price_currency_boundaries_json_ld(self) -> None:
+        html = """<script type="application/ld+json">
+        {"@context":"https://schema.org","@type":"Product","name":"Camera",
+         "offers":{"@type":"Offer","price":"1299.90","priceCurrency":"MYR"}}
+        </script>"""
+        product = extract_product(html, "https://shop.example/products/camera")
+        self.assertEqual((product.price, product.currency), (1299.90, "MYR"))
+
     def test_multilingual_price_currency_and_stock(self) -> None:
         p, cur, lo, hi = parse_price_text("RM 1,299.50")
         self.assertEqual((p, cur, lo, hi), (1299.50, "MYR", None, None))
