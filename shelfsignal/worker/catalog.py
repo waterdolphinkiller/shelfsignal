@@ -80,10 +80,10 @@ class CatalogDiscoveryEngine:
         now = utc_now_iso()
         domain = (urlparse(catalog_url).hostname or "local.fixture").lower().removeprefix("www.")
 
-        prev_rows = self.db._conn.execute(
+        prev_rows = self.db._conn.fetchall(
             "SELECT item_url, title FROM catalog_items WHERE workspace_id = ? AND catalog_url = ? AND is_active = 1",
             (workspace_id, catalog_url),
-        ).fetchall()
+        )
         prev_map = {r["item_url"]: r["title"] for r in prev_rows}
         # Safety guard: never mass-delist existing SKUs if a transient blank/error page returns 0 items
         if not items and prev_map:

@@ -40,6 +40,36 @@ class CrashingThirdPartyAdapter(BaseSiteAdapter):
 
 
 class TestV030AsyncEngineAndPlugins(unittest.TestCase):
+
+    def test_monitor_reads_hold_connection_lock_through_row_conversion(self) -> None:
+        import sqlite3
+        from concurrent.futures import ThreadPoolExecutor
+        from shelfsignal.storage.database import ShelfSignalDB
+
+        db = ShelfSignalDB(":memory:")
+        self.addCleanup(db.close)
+        ws = db.register_user("read@example.org", "test-pass")["default_workspace_id"]
+        monitor = db.create_monitor(ws, "https://example.org/p", "example.org")
+
+        def other_thread_can_enter():
+            lock = db._conn._lock
+            if not lock.acquire(blocking=False):
+                return False
+            lock.release()
+            return True
+
+        observed = []
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            def record_lock_state(cursor, row):
+                observed.append(pool.submit(other_thread_can_enter).result(timeout=5))
+                return sqlite3.Row(cursor, row)
+
+            db._conn._raw.row_factory = record_lock_state
+            self.assertEqual(db.get_monitor(monitor["id"]), monitor)
+            self.assertEqual(db.list_monitors(ws), [monitor])
+            self.assertTrue(pool.submit(other_thread_can_enter).result(timeout=5))
+        self.assertEqual(observed, [False, False])
+
     def test_circuit_breaker_short_circuits_on_429_and_recovers(self) -> None:
         cb = DomainCircuitBreaker(failure_threshold=3, cooldown_sec=30.0)
         self.assertTrue(cb.allow_request("rate.example", now=100.0)[0])
